@@ -1,0 +1,9 @@
+query familiesAccessBasedOnUserRequest($devBypassFamiliesRolloutFlag: Boolean) {
+  user {
+    id
+    canAccessKAFamiliesBasedOnUserRequest(
+      devBypassFamiliesRolloutFlag: $devBypassFamiliesRolloutFlag
+    )
+    __typename
+  }
+}

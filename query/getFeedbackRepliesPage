@@ -33,7 +33,6 @@ query getFeedbackRepliesPage($postKey: String!, $cursor: String, $limit: Int!) {
       key
       lowQualityScore
       notifyOnAnswer
-      permalink
       qualityKind
       replyCount
       replyExpandKeys

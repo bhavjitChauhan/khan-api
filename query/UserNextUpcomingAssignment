@@ -3,7 +3,7 @@ query UserNextUpcomingAssignment($contentDescriptors: [String!]!) {
     id
     assignmentDueNext {
       id
-      studentList {
+      classroom {
         ...Classroom
         __typename
       }
@@ -12,7 +12,7 @@ query UserNextUpcomingAssignment($contentDescriptors: [String!]!) {
     assignmentsPageForContentItems(contentDescriptors: $contentDescriptors) {
       assignments {
         id
-        studentList {
+        classroom {
           ...Classroom
           __typename
         }
@@ -24,11 +24,11 @@ query UserNextUpcomingAssignment($contentDescriptors: [String!]!) {
   }
 }
 
-fragment Classroom on StudentList {
+fragment Classroom on Classroom {
   cacheId
   coachKaid
   descriptor
-  hasAssignments
+  hasContentAssignments: hasAnyAssignments(filters: {assignmentTypes: [CONTENT]})
   id
   name
   signupCode

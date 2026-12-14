@@ -15,23 +15,15 @@ query pythonProgramQuery($programId: String!) {
       __typename
     }
     hiddenEverywhere: deleted
-    description
-    spinoffCount: displayableSpinoffCount
-    docsUrlPath
     flags
     flaggedByKaids
     isFlaggedByCurrentUser
     height
     hiddenFromHotlist: hideFromHotlist
     id
-    imagePath
-    originIsProject
     isOwner
-    authorKaid
     key
-    newUrlPath
     originProgram {
-      deleted
       translatedTitle
       url
       __typename
@@ -42,7 +34,6 @@ query pythonProgramQuery($programId: String!) {
       code
       configVersion
       created
-      editorType
       folds
       __typename
     }
@@ -50,8 +41,6 @@ query pythonProgramQuery($programId: String!) {
     sumVotesIncremented
     title
     parentCurationNode {
-      id
-      slug
       relativeUrl
       slug
       translatedTitle

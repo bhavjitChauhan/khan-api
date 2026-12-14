@@ -225,7 +225,7 @@ fragment LearnableContentMetadata on LearnableContent {
   canonicalUrl: defaultUrlPath
   contentDescriptor
   contentKind
-  parentTopic {
+  parentCurationNode {
     id
     parent {
       id

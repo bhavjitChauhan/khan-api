@@ -42,31 +42,6 @@ mutation getOrCreateExerciseTask($input: GetOrCreateExerciseTaskInput!, $ancesto
   }
 }
 
-fragment courseChallengeTaskFields on SubjectChallengeTask {
-  id
-  key
-  completionCriteria {
-    name
-    __typename
-  }
-  contentKey
-  isCompleted
-  pointBounty
-  pointsEarned
-  promotionCriteria {
-    ...promotionCriteriaFields
-    __typename
-  }
-  reservedItems
-  reservedItemsCompleted
-  taskAttemptHistory {
-    ...taskAttemptHistoryFields
-    __typename
-  }
-  taskType
-  __typename
-}
-
 fragment masteryChallengeTaskFields on MasteryChallengeTask {
   id
   key
@@ -96,7 +71,6 @@ fragment problemCardFields on ProblemCard {
   cardType
   done
   exerciseName
-  problemType
   __typename
 }
 
@@ -130,6 +104,7 @@ fragment quizTaskFields on TopicQuizTask {
   isCompleted
   pointBounty
   pointsEarned
+  positionKey
   promotionCriteria {
     ...promotionCriteriaFields
     __typename

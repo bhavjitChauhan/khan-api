@@ -1,6 +1,7 @@
 query GetAssignmentRedirectData($assignmentId: String!) {
   user {
     id
+    canAccessKaclBasedOnUserRequest
     assignment(id: $assignmentId) {
       id
       classroom {
@@ -8,6 +9,7 @@ query GetAssignmentRedirectData($assignmentId: String!) {
         cacheId
         signupCode
         isKacPilotClassroom
+        behavesAsRegularClassroom
         descriptor
         __typename
       }
@@ -38,6 +40,7 @@ query GetAssignmentRedirectData($assignmentId: String!) {
       id
       unit {
         id
+        kaLocale
         relativeUrl
         __typename
       }
@@ -46,6 +49,7 @@ query GetAssignmentRedirectData($assignmentId: String!) {
         cacheId
         signupCode
         isKacPilotClassroom
+        behavesAsRegularClassroom
         descriptor
         __typename
       }

@@ -1,0 +1,14 @@
+mutation RegisterParentProductInterest($confirmationTokenID: String!, $hCaptchaToken: String!, $name: String) {
+  registerParentProductInterest(
+    input: {confirmationTokenID: $confirmationTokenID, hCaptchaToken: $hCaptchaToken, name: $name}
+  ) {
+    success
+    setupIntentClientSecret
+    setupIntentID
+    error {
+      code
+      __typename
+    }
+    __typename
+  }
+}

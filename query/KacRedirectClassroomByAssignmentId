@@ -8,7 +8,7 @@ query KacRedirectClassroomByAssignmentId($assignmentId: String!) {
         cacheId
         signupCode
         isKacPilotClassroom
-        isChildAssignmentsClassroom
+        behavesAsRegularClassroom
         __typename
       }
       __typename

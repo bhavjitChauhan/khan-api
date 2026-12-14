@@ -3,7 +3,6 @@ query getKhanLabsSettings($targetKaid: String!) {
     id
     age
     isParent
-    isTeacher
     isAIGuideEnabled
     aiGuideEnrollmentGroup
     aiGuideDisabledReason
@@ -25,7 +24,6 @@ query getKhanLabsSettings($targetKaid: String!) {
       }
       __typename
     }
-    hasKhanmigoViaStripe
     everHadKhanmigoViaStripe
     aiGuideAccessPlans {
       id

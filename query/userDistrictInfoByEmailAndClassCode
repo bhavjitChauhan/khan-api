@@ -7,10 +7,10 @@ query userDistrictInfoByEmailAndClassCode($email: String!, $classCode: String!) 
     }
     userDistrictInfo {
       id
-      districtProvidedEmail
-      districtProvidedFirstName
-      districtProvidedLastName
-      districtProvidedFullName
+      email
+      firstName
+      lastName
+      fullName
       districtProvidedBirthYear
       districtProvidedBirthMonth
       primaryRole

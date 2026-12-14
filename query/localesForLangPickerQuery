@@ -1,5 +1,5 @@
 query localesForLangPickerQuery {
-  localesForLanguagePicker(includeEnglish: true, includeFake: false) {
+  localesForLanguagePicker {
     id
     localName
     kaLocale

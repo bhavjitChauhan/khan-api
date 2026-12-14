@@ -40,7 +40,6 @@ query feedbackForAuthor($kaid: String!, $feedbackType: FeedbackType!, $cursor: S
       key
       lowQualityScore
       notifyOnAnswer
-      permalink
       qualityKind
       replyCount
       replyExpandKeys
@@ -48,7 +47,6 @@ query feedbackForAuthor($kaid: String!, $feedbackType: FeedbackType!, $cursor: S
       sumVotesIncremented
       upVoted
       ... on QuestionFeedback {
-        hasAnswered
         isOld
         __typename
       }

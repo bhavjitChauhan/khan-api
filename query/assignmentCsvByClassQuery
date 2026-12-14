@@ -70,7 +70,17 @@ fragment AssignmentCsvData on Assignment {
       draft {
         id
         feedbackList {
-          id
+          feedbackID
+          isPositive
+          isResolved
+          __typename
+        }
+        __typename
+      }
+      feedbackRounds {
+        id
+        feedbackList {
+          feedbackID
           isPositive
           isResolved
           __typename
@@ -104,7 +114,7 @@ fragment AssignmentCsvData on Assignment {
     }
     __typename
   }
-  studentList {
+  classroom {
     id
     cacheId
     name

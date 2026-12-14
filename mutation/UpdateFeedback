@@ -39,7 +39,6 @@ mutation UpdateFeedback($feedbackKey: String!, $textContent: String!, $shownLowQ
       fromVideoAuthor
       key
       notifyOnAnswer
-      permalink
       qualityKind
       replyCount
       replyExpandKeys

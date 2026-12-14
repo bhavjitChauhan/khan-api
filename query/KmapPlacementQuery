@@ -10,7 +10,7 @@ query KmapPlacementQuery($classDescriptor: String!) {
         assignedDate
         __typename
       }
-      course: topic {
+      course {
         id
         slug
         domainSlug
@@ -33,7 +33,6 @@ query KmapPlacementQuery($classDescriptor: String!) {
       __typename
     }
     studentKaidsAndNicknames {
-      id
       kaid
       coachNickname
       __typename
@@ -46,7 +45,7 @@ query KmapPlacementQuery($classDescriptor: String!) {
         id
         kaid
         gradeLevel
-        displayNameForTeacher
+        displayName
         suggestedGradeBandKey
         previousMathAssessment {
           id
@@ -85,7 +84,7 @@ query KmapPlacementQuery($classDescriptor: String!) {
     }
     __typename
   }
-  kmapTopics {
+  kmapCourses {
     id
     slug
     strand

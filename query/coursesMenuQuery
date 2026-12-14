@@ -1,0 +1,21 @@
+query coursesMenuQuery($region: String) {
+  coursesMenu(region: $region) {
+    domainId
+    slug
+    translatedTitle
+    href
+    isNew
+    icon
+    children {
+      courseId
+      slug
+      translatedTitle
+      href
+      isNew
+      loggedOutHref
+      nonContentLink
+      __typename
+    }
+    __typename
+  }
+}

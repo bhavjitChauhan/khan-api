@@ -13,13 +13,12 @@ query studentPageByDescriptorQuery($classDescriptor: String!) {
       studentUserDistrictInfos {
         id
         kaid
-        displayNameForTeacher
+        displayName
         __typename
       }
       __typename
     }
     studentKaidsAndNicknames {
-      id
       kaid
       coachNickname
       __typename

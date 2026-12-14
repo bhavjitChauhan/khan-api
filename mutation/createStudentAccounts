@@ -1,5 +1,5 @@
-mutation createStudentAccounts($studentListKey: String, $students: [CreateStudentsInput]!) {
-  createStudents(students: $students, studentListKey: $studentListKey) {
+mutation createStudentAccounts($classroomDescriptor: String, $students: [CreateStudentsInput]!) {
+  createStudents(students: $students, classroomDescriptor: $classroomDescriptor) {
     students {
       id
       username

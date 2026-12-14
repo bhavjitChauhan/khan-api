@@ -4,7 +4,7 @@ query getSailthruNewslettersByToken($token: String!) {
       sailthruSubscriptions {
         checked
         description
-        key
+        token
         __typename
       }
       __typename

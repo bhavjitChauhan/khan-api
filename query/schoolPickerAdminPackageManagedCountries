@@ -1,7 +1,7 @@
 query schoolPickerAdminPackageManagedCountries {
   user {
     id
-    eduOrgCountriesManagesImportsFor {
+    eduOrgCountriesCanImportDatasetsFor {
       countryCode
       name
       __typename

@@ -29,7 +29,7 @@ query userProgressForLesson($lessonId: String!, $unitId: String!, $masteryEnable
       numCorrect
       numAttempted
       isCompleted
-      topicId
+      unitId
       __typename
     }
     __typename

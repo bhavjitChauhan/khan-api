@@ -1,7 +1,6 @@
-mutation AdminSelfServeCreateAvalaraECommerceToken {
-  createAvalaraECommerceToken {
+mutation AdminSelfServeCreateAvalaraECommerceToken($subscriptionID: String) {
+  createAvalaraECommerceToken(subscriptionID: $subscriptionID) {
     token
-    createdDate
     expirationDate
     error {
       code

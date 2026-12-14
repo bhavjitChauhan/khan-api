@@ -1,8 +1,8 @@
-query getEotQuizCardDetails($taskId: String!, $topicId: String!) {
+query getEotQuizCardDetails($taskId: String!, $curationNodeId: String!) {
   user {
     id
     exerciseData {
-      quizAttempt(taskId: $taskId, topicId: $topicId) {
+      quizAttempt(taskId: $taskId, unitId: $curationNodeId) {
         id
         numAttempted
         numCorrect

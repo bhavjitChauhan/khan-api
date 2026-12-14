@@ -1,14 +1,16 @@
 query getLearnMenuProgress($slugs: [String!]) {
   user {
     id
-    subjectProgressesBySlug(slugs: $slugs) {
-      topic {
+    courseProgressesBySlug(slugs: $slugs) {
+      curationNode {
         id
         slug
         __typename
       }
-      currentMastery {
+      currentMastery: currentMasteryV2 {
         percentage
+        skillsProficient
+        skillsTotal
         __typename
       }
       __typename

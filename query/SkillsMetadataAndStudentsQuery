@@ -1,10 +1,9 @@
-query SkillsMetadataAndStudentsQuery($selectedMasteryCourseIds: [String]!, $classDescriptor: String!, $region: String!, $locale: String!) {
+query SkillsMetadataAndStudentsQuery($selectedMasteryCourseIds: [String]!, $classDescriptor: String!, $region: String!, $kaLocale: String!) {
   classroom: classroomByDescriptorV2(descriptor: $classDescriptor) {
     id
     descriptor
     cacheId
     studentKaidsAndNicknames {
-      id
       kaid
       coachNickname
       __typename
@@ -22,7 +21,7 @@ query SkillsMetadataAndStudentsQuery($selectedMasteryCourseIds: [String]!, $clas
         translatedTitle
         translatedDescription
         defaultUrlPath
-        mappedStandards(region: $region, locale: $locale) {
+        mappedStandards(region: $region, kaLocale: $kaLocale) {
           id
           standardId
           __typename

@@ -5,6 +5,7 @@ query KAVideoPlayer_GetUserVideoSettings {
     noColorInVideos
     showCaptions
     playbackRate
+    prefersAudioDescriptions
     __typename
   }
 }

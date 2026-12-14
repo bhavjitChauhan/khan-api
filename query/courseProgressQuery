@@ -1,10 +1,11 @@
-query courseProgressQuery($topicId: String!) {
+query courseProgressQuery($courseId: String!) {
   user {
     id
-    courseProgress(topicId: $topicId) {
+    courseProgress(courseId: $courseId) {
       currentMasteryV2 {
-        percentage
         pointsEarned
+        skillsProficient
+        skillsTotal
         __typename
       }
       masteryMap {
@@ -16,6 +17,8 @@ query courseProgressQuery($topicId: String!) {
         currentMasteryV2 {
           percentage
           pointsEarned
+          skillsProficient
+          skillsTotal
           __typename
         }
         unitId
@@ -24,7 +27,7 @@ query courseProgressQuery($topicId: String!) {
       __typename
     }
     exerciseData {
-      masteryChallengeStatus(courseId: $topicId) {
+      masteryChallengeStatus(courseId: $courseId) {
         totalQuestions
         isEligible
         currentAttempt {
@@ -39,12 +42,11 @@ query courseProgressQuery($topicId: String!) {
       }
       __typename
     }
-    latestCourseChallengeAttempt(courseId: $topicId) {
+    latestCourseChallengeAttemptV2(courseId: $courseId) {
       id
       numAttempted
       numCorrect
       completedDate
-      canResume
       isCompleted
       __typename
     }

@@ -1,13 +1,13 @@
 query getFpmMasteryForTopic($topicId: String!) {
   user {
     id
-    curationItemProgress(topicId: $topicId) {
+    curationNodeProgress(curationNodeId: $topicId) {
       masteryMap {
         progressKey
         status
         __typename
       }
-      currentMastery {
+      currentMastery: currentMasteryV2 {
         percentage
         pointsEarned
         pointsAvailable

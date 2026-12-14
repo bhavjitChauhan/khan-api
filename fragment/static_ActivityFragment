@@ -8,6 +8,15 @@ fragment static_ActivityFragment on AIGuideActivity {
   worksInMobileApp
   worksOnSmallLayouts
   isAssignable
+  contentId
+  topicPaths {
+    path {
+      id
+      slug
+      __typename
+    }
+    __typename
+  }
   __typename
 }
 

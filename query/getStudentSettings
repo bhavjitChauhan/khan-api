@@ -4,7 +4,11 @@ query getStudentSettings($kaid: String!) {
     nickname
     username
     birthdate
-    userLanguage
+    preferredKaLocale {
+      id
+      kaLocale
+      __typename
+    }
     region
     soundOn
     muteVideos
@@ -12,6 +16,7 @@ query getStudentSettings($kaid: String!) {
     hideVisual
     prefersReducedMotion
     noColorInVideos
+    prefersAudioDescriptions
     includesDistrictOwnedData
     includesCentrallyOwnedDistrictData
     settingsCanBeModByLoggedInUser

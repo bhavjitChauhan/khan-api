@@ -5,6 +5,7 @@ query programQuery($programId: String!) {
     created
     creatorProfile: author {
       id
+      kaid
       nickname
       profileRoot
       profile {
@@ -26,7 +27,6 @@ query programQuery($programId: String!) {
     imagePath
     isProjectOrFork: originIsProject
     isOwner
-    kaid: authorKaid
     key
     newUrlPath
     originScratchpad: originProgram {
@@ -49,7 +49,7 @@ query programQuery($programId: String!) {
     sumVotesIncremented
     title
     topic: parentCurationNode {
-      id
+      contentId
       nodeSlug: slug
       relativeUrl
       slug

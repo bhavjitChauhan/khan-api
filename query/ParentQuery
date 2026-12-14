@@ -16,6 +16,7 @@ query ParentQuery {
       id
       coachNickname
       kaid
+      isChild
       isUnderAgeGateManagedByActor
       avatar {
         name

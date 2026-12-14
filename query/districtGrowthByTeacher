@@ -5,7 +5,7 @@ query districtGrowthByTeacher($schoolID: String!, $filters: DistrictGrowthFilter
       kaid
       userDistrictInfos {
         id
-        displayNameForTeacher
+        displayName
         __typename
       }
       __typename

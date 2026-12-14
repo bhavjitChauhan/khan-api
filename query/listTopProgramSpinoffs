@@ -5,7 +5,10 @@ query listTopProgramSpinoffs($pageInfo: ListProgramsPageInfo, $from: SpinoffOrig
     programs {
       id
       key
-      authorKaid
+      author {
+        kaid
+        __typename
+      }
       authorNickname
       displayableSpinoffCount
       imagePath

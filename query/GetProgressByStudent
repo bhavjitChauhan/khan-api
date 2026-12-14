@@ -46,7 +46,6 @@ query GetProgressByStudent($filters: TeacherOverviewReportFilters!, $classDescri
     id
     cacheId
     studentKaidsAndNicknames {
-      id
       kaid
       coachNickname
       __typename

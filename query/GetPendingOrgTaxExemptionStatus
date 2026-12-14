@@ -1,0 +1,3 @@
+query GetPendingOrgTaxExemptionStatus($creatorKaid: String!) {
+  kadssPendingOrgTaxExemptionStatus(creatorKaid: $creatorKaid)
+}

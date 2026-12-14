@@ -1,8 +1,8 @@
-fragment Classroom on StudentList {
+fragment Classroom on Classroom {
   cacheId
   coachKaid
   descriptor
-  hasAssignments
+  hasContentAssignments: hasAnyAssignments(filters: {assignmentTypes: [CONTENT]})
   id
   name
   signupCode

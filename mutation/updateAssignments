@@ -10,18 +10,14 @@ mutation updateAssignments($ids: [ID]!, $startDate: DateTime, $dueDate: DateTime
         title
         __typename
       }
-      studentList {
+      classroom {
         id
         cacheId
         name
+        isChildAssignmentsClassroom
         __typename
       }
       students {
-        id
-        kaid
-        __typename
-      }
-      coach {
         id
         kaid
         __typename

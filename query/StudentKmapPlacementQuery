@@ -1,7 +1,7 @@
 query StudentKmapPlacementQuery($classDescriptor: String!, $studentKaid: String!) {
   student: user(kaid: $studentKaid) {
     id
-    assignments: subjectMasteryAssignments(
+    assignments: courseMasteryAssignments(
       filter: KMAP
       classroomDescriptor: $classDescriptor
     ) {
@@ -11,7 +11,7 @@ query StudentKmapPlacementQuery($classDescriptor: String!, $studentKaid: String!
         assignedDate
         __typename
       }
-      course: topic {
+      course {
         id
         slug
         domainSlug
@@ -24,7 +24,7 @@ query StudentKmapPlacementQuery($classDescriptor: String!, $studentKaid: String!
       }
       studentProgress: studentProgressV2 {
         kaid
-        currentMastery {
+        currentMastery: currentMasteryV2 {
           percentage
           __typename
         }
@@ -43,7 +43,7 @@ query StudentKmapPlacementQuery($classDescriptor: String!, $studentKaid: String!
         id
         kaid
         gradeLevel
-        displayNameForTeacher
+        displayName
         suggestedGradeBandKey
         previousMathAssessment {
           id
@@ -82,7 +82,7 @@ query StudentKmapPlacementQuery($classDescriptor: String!, $studentKaid: String!
     }
     __typename
   }
-  kmapTopics {
+  kmapCourses {
     id
     slug
     strand

@@ -7,7 +7,7 @@ mutation updateGoogleClassroom($googleClassId: String!, $googleClassName: String
     classroomKey: $classroomKey
     khanClassName: $khanClassName
   ) {
-    classroom {
+    classroom: classroomV2 {
       ...ClassroomData
       __typename
     }
@@ -27,7 +27,7 @@ mutation updateGoogleClassroom($googleClassId: String!, $googleClassName: String
   }
 }
 
-fragment ClassroomData on StudentList {
+fragment ClassroomData on Classroom {
   cacheId
   id
   descriptor

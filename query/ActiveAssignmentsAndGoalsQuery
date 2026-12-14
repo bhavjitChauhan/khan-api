@@ -9,14 +9,12 @@ query ActiveAssignmentsAndGoalsQuery($classDescriptor: String!, $dueAfter: DateT
     ) {
       assignments {
         id
-        dueDate
         __typename
       }
       __typename
     }
     masteryAssignments(classroomDescriptor: $classDescriptor, isPast: false) {
       id
-      dueDate
       __typename
     }
     __typename

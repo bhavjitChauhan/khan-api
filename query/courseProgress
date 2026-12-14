@@ -2,7 +2,7 @@ query courseProgress($ids: [String!]!) {
   user {
     id
     courseProgressesV2(courseIds: $ids) {
-      topic {
+      curationNode {
         domainSlug
         iconPath
         id
@@ -13,7 +13,7 @@ query courseProgress($ids: [String!]!) {
       }
       unitProgresses {
         lastWorkedOn
-        topic {
+        curationNode {
           id
           iconPath
           title

@@ -11,7 +11,7 @@ query getContentItem($descriptors: [String!]!, $kaRegion: String!) {
       standardId
       __typename
     }
-    lesson: parentTopic {
+    lesson: parentCurationNode {
       id
       translatedTitle
       unit: parent {

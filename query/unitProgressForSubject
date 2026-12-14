@@ -17,7 +17,7 @@ query unitProgressForSubject($subjectId: String!) {
   }
   user {
     id
-    latestCourseChallengeAttempt(courseId: $subjectId) {
+    latestCourseChallengeAttemptV2(courseId: $subjectId) {
       id
       canResume
       completedDate
@@ -39,7 +39,7 @@ query unitProgressForSubject($subjectId: String!) {
       }
       __typename
     }
-    subjectProgress(topicId: $subjectId) {
+    courseProgress(courseId: $subjectId) {
       notification {
         dismissalKey
         modifiedUnits {
@@ -50,13 +50,15 @@ query unitProgressForSubject($subjectId: String!) {
       }
       unitProgresses {
         masteryEnabled
-        currentMastery {
+        currentMastery: currentMasteryV2 {
           percentage
           pointsEarned
           pointsAvailable
+          skillsProficient
+          skillsTotal
           __typename
         }
-        topic {
+        curationNode {
           id
           __typename
         }

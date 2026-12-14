@@ -3,7 +3,6 @@ query KmapProgressReportQuery($classDescriptor: String!, $progressFrom: DateTime
     id
     cacheId
     studentKaidsAndNicknames {
-      id
       kaid
       coachNickname
       __typename
@@ -22,7 +21,7 @@ query KmapProgressReportQuery($classDescriptor: String!, $progressFrom: DateTime
         kaid
         __typename
       }
-      course: topic {
+      course {
         id
         ... on KMapTopic {
           strand
@@ -41,11 +40,7 @@ query KmapProgressReportQuery($classDescriptor: String!, $progressFrom: DateTime
     filters: {progressFrom: $progressFrom, progressUpTo: $progressUpTo}
   ) {
     rows {
-      studentKaidAndNickname: studentKaidsAndNickname {
-        id
-        kaid
-        __typename
-      }
+      kaid
       totalMinutes
       assignedCourseMasteryGoalId
       skillsLeveledUp

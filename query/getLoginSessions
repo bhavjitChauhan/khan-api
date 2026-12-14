@@ -1,0 +1,18 @@
+query getLoginSessions {
+  user {
+    id
+    loginSessionsAndMore {
+      sessions {
+        hashedID
+        browser
+        platform
+        isCurrentSession
+        lastUpdatedAt
+        __typename
+      }
+      maybeMore
+      __typename
+    }
+    __typename
+  }
+}

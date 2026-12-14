@@ -1,4 +1,4 @@
-query GetSetOfStandards($setId: String!, $region: String) {
+query GetSetOfStandards($setId: String!, $region: String!) {
   setOfStandards(setId: $setId, region: $region) {
     id
     isDiscoverable
@@ -12,13 +12,14 @@ query GetSetOfStandards($setId: String!, $region: String) {
       coverage
       children
       groupLabel
-      mappedContent {
+      mappedContent(region: $region) {
         ... on LearnableContent {
           id
           contentKind
           title
           urlWithinStandardSet(setId: $setId)
           defaultUrlPath
+          isListedForLearners
           __typename
         }
         ... on Exercise {

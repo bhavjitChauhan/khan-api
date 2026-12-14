@@ -1,4 +1,4 @@
-query contentTabTwoLevelQuery($courseId: String!, $region: String!, $locale: String!) {
+query contentTabTwoLevelQuery($courseId: String!, $region: String!, $kaLocale: String!) {
   courseById(id: $courseId) {
     id
     children: curatedChildren {
@@ -10,7 +10,7 @@ query contentTabTwoLevelQuery($courseId: String!, $region: String!, $locale: Str
         iconPath
         key
         kind
-        mappedStandardIds(locale: $locale, region: $region)
+        mappedStandardIds(kaLocale: $kaLocale, region: $region)
         title: translatedTitle
         children: allOrderedChildren {
           __typename
@@ -22,7 +22,7 @@ query contentTabTwoLevelQuery($courseId: String!, $region: String!, $locale: Str
             iconPath
             key
             kind
-            mappedStandardIds(locale: $locale, region: $region)
+            mappedStandardIds(kaLocale: $kaLocale, region: $region)
             title: translatedTitle
             __typename
           }
@@ -37,7 +37,7 @@ query contentTabTwoLevelQuery($courseId: String!, $region: String!, $locale: Str
       defaultUrlPath
       description
       kind
-      mappedStandardIds(locale: $locale, region: $region)
+      mappedStandardIds(kaLocale: $kaLocale, region: $region)
       title: translatedTitle
       expectedDoNCount: exerciseLength
       __typename
@@ -58,7 +58,7 @@ fragment CourseFields on Course {
     iconPath
     key
     kind
-    mappedStandardIds(locale: $locale, region: $region)
+    mappedStandardIds(kaLocale: $kaLocale, region: $region)
     title: translatedTitle
     __typename
   }
@@ -69,8 +69,8 @@ fragment LearnableContentFields on LearnableContent {
   contentId
   description
   kind
-  mappedStandardIds(locale: $locale, region: $region)
-  nodeUrl: urlWithinTopic
+  mappedStandardIds(kaLocale: $kaLocale, region: $region)
+  nodeUrl: defaultUrlPath
   slug
   title: translatedTitle
   __typename
@@ -83,9 +83,9 @@ fragment LessonAndChildrenFields on Lesson {
     iconPath
     key
     kind
-    mappedStandardIds(locale: $locale, region: $region)
+    mappedStandardIds(kaLocale: $kaLocale, region: $region)
     title: translatedTitle
-    children {
+    children: allChildrenV1 {
       __typename
       ...LearnableContentFields
       ... on Video {

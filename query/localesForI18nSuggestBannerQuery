@@ -1,5 +1,5 @@
 query localesForI18nSuggestBannerQuery {
-  localesForLanguagePicker(includeEnglish: true, includeFake: false) {
+  localesForLanguagePicker {
     id
     localName
     kaLocale

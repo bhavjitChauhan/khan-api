@@ -1,5 +1,9 @@
-query StandardRegionPresentationsQuery($countrySlug: String!, $regionSlug: String!, $countryAndRegionSlug: String!, $isDiscoverable: Boolean) {
-  standardRegions(isDiscoverable: $isDiscoverable, slug: $countryAndRegionSlug) {
+query StandardRegionPresentationsQuery($countrySlug: String!, $regionSlug: String!, $countryAndRegionSlug: String!, $isDiscoverable: Boolean, $kaLocale: KALocale!) {
+  standardRegions(
+    isDiscoverable: $isDiscoverable
+    kaLocale: $kaLocale
+    slug: $countryAndRegionSlug
+  ) {
     error {
       code
       debugMessage

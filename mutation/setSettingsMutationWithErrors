@@ -1,4 +1,4 @@
-mutation setSettingsMutationWithErrors($kaid: String!, $nickname: String, $username: String, $soundOn: Boolean, $muteVideos: Boolean, $showCaptions: Boolean, $playbackRate: PlaybackRate, $userLanguage: String, $region: String, $birthdate: String, $hideVisual: Boolean, $prefersReducedMotion: Boolean, $noColorInVideos: Boolean) {
+mutation setSettingsMutationWithErrors($kaid: String!, $nickname: String, $username: String, $soundOn: Boolean, $muteVideos: Boolean, $showCaptions: Boolean, $playbackRate: PlaybackRate, $kaLocale: String, $region: String, $birthdate: String, $hideVisual: Boolean, $prefersReducedMotion: Boolean, $noColorInVideos: Boolean, $prefersAudioDescriptions: Boolean) {
   setSettings(
     kaid: $kaid
     nickname: $nickname
@@ -7,12 +7,13 @@ mutation setSettingsMutationWithErrors($kaid: String!, $nickname: String, $usern
     muteVideos: $muteVideos
     showCaptions: $showCaptions
     playbackRate: $playbackRate
-    userLanguage: $userLanguage
+    kaLocale: $kaLocale
     region: $region
     birthdate: $birthdate
     hideVisual: $hideVisual
     prefersReducedMotion: $prefersReducedMotion
     noColorInVideos: $noColorInVideos
+    prefersAudioDescriptions: $prefersAudioDescriptions
   ) {
     user {
       id
@@ -21,12 +22,17 @@ mutation setSettingsMutationWithErrors($kaid: String!, $nickname: String, $usern
       soundOn
       muteVideos
       showCaptions
-      userLanguage
+      preferredKaLocale {
+        id
+        kaLocale
+        __typename
+      }
       region
       birthdate
       hideVisual
       prefersReducedMotion
       noColorInVideos
+      prefersAudioDescriptions
       __typename
     }
     errors {

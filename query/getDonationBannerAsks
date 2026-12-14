@@ -1,0 +1,14 @@
+query getDonationBannerAsks($surface: DonationSurface!) {
+  activeDonationAsks(surface: $surface) {
+    id
+    copy
+    graphic
+    headline
+    defaultDonationFrequency
+    oneTimeDonationAmounts
+    recurringDonationAmounts
+    classyCampaignId
+    donateURL
+    __typename
+  }
+}

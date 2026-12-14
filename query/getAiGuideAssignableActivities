@@ -3,6 +3,7 @@ query getAiGuideAssignableActivities {
     id
     configName
     contentID
+    reportingLabelID
     teacherToolData {
       description
       title

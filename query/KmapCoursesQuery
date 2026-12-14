@@ -1,0 +1,27 @@
+query KmapCoursesQuery {
+  kmapCourses {
+    id
+    key
+    title
+    domainSlug
+    slug
+    iconPath
+    masteryEnabled
+    courseMasteryEnabled
+    isHighSchoolCourse
+    learnableContentSummary {
+      countExercises
+      __typename
+    }
+    band
+    bandGradeName
+    bandKey
+    strand
+    strandKey
+    mapGrowthTest {
+      key
+      __typename
+    }
+    __typename
+  }
+}

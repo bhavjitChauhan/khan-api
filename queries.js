@@ -161,7 +161,6 @@ fragment ActivitySessionV1 on ActivitySession {
     hasHitUsageLimit
     __typename
   }
-  isEnrolledInAIGuide
   user {
     id
     age
@@ -565,7 +564,17 @@ fragment AssignmentCsvData on Assignment {
       draft {
         id
         feedbackList {
-          id
+          feedbackID
+          isPositive
+          isResolved
+          __typename
+        }
+        __typename
+      }
+      feedbackRounds {
+        id
+        feedbackList {
+          feedbackID
           isPositive
           isResolved
           __typename
@@ -599,7 +608,7 @@ fragment AssignmentCsvData on Assignment {
     }
     __typename
   }
-  studentList {
+  classroom {
     id
     cacheId
     name
@@ -848,12 +857,12 @@ fragment AssignmentCsvData on Assignment {
     cacheId
     coachKaid
     descriptor
-    hasAssignments
+    hasContentAssignments: hasAnyAssignments(filters: {assignmentTypes: [CONTENT]})
     id
     name
     signupCode
     isKacPilotClassroom
-    isChildAssignmentsClassroom
+    behavesAsRegularClassroom
     __typename
   }
 }`,
@@ -870,9 +879,12 @@ fragment AssignmentCsvData on Assignment {
     googleClassId
     googleClassName
     countStudents
-    hasAssignments
+    hasContentAssignments: hasAnyAssignments(filters: {assignmentTypes: [CONTENT]})
     hasCourseMasteryGoals: hasCourseMasteryAssignments(filter: NO_KMAP)
-    hasMasteryAssignments
+    hasMasteryAssignments: hasAnyAssignments(
+      includeCourseMasteryGoals: true
+      filters: {assignmentTypes: [UNIT_MASTERY_GOAL]}
+    )
     classroomDistrictInfo {
       id
       isNweaMapSynced
@@ -911,7 +923,7 @@ fragment AssignmentCsvData on Assignment {
       classWillBeRemovedInDays
       __typename
     }
-    topics {
+    courses {
       id
       key
       slug
@@ -919,9 +931,9 @@ fragment AssignmentCsvData on Assignment {
       translatedStandaloneTitle
       iconPath
       domainSlug
-      isHighSchoolSubject
+      isHighSchoolCourse
       masteryEnabled
-      subjectMasteryEnabled
+      courseMasteryEnabled
       learnableContentSummary {
         countExercises
         __typename
@@ -1025,8 +1037,8 @@ fragment AssignmentCsvData on Assignment {
     __typename
   }
 }`,
-  ClassUnitMasteryProgress: `query ClassUnitMasteryProgress($classDescriptor: String!, $topicId: String!, $teacherKaid: String!) {
-  topicById(id: $topicId) {
+  ClassUnitMasteryProgress: `query ClassUnitMasteryProgress($classDescriptor: String!, $unitId: String!, $teacherKaid: String!) {
+  topicById(id: $unitId) {
     id
     translatedTitle
     __typename
@@ -1037,15 +1049,17 @@ fragment AssignmentCsvData on Assignment {
     students {
       id
       coachNickname(teacherKaid: $teacherKaid)
-      unitProgress(topicId: $topicId) {
-        topic {
+      unitProgress(unitId: $unitId) {
+        curationNode {
           id
           __typename
         }
-        currentMastery {
+        currentMastery: currentMasteryV2 {
           percentage
           pointsEarned
           pointsAvailable
+          skillsProficient
+          skillsTotal
           __typename
         }
         __typename
@@ -1077,15 +1091,28 @@ fragment AssignmentCsvData on Assignment {
         startDate
         dueDate
         contentDescriptors
-        domainId
-        courseId
-        unitId
-        lessonId
+        domain {
+          id
+          __typename
+        }
+        course {
+          id
+          __typename
+        }
+        unit {
+          id
+          __typename
+        }
+        lesson {
+          id
+          __typename
+        }
         contents {
           id
           title: translatedTitle
           kind
           defaultUrlPath
+          kaLocale
           topicPaths {
             path {
               id
@@ -1097,7 +1124,7 @@ fragment AssignmentCsvData on Assignment {
           }
           __typename
         }
-        studentList {
+        classroom {
           id
           cacheId
           descriptor
@@ -1498,7 +1525,7 @@ fragment contentEditorLearnableContent on LearnableContentRevision {
   ContentForLearnableContent: `query ContentForLearnableContent($id: String!, $kind: String!) {
   content {
     metadata {
-      commitSha
+      publishedContentVersion
       __typename
     }
     __typename
@@ -2213,7 +2240,7 @@ fragment UnitTestMetadata on TopicUnitTest {
     __typename
   }
 }`,
-  contentTabThreeLevelQuery: `query contentTabThreeLevelQuery($courseId: String!, $region: String!, $locale: String!) {
+  contentTabThreeLevelQuery: `query contentTabThreeLevelQuery($courseId: String!, $region: String!, $kaLocale: String!) {
   courseById(id: $courseId) {
     id
     children: curatedChildren {
@@ -2225,7 +2252,7 @@ fragment UnitTestMetadata on TopicUnitTest {
         iconPath
         key
         kind
-        mappedStandardIds(locale: $locale, region: $region)
+        mappedStandardIds(kaLocale: $kaLocale, region: $region)
         title: translatedTitle
         children: allOrderedChildren {
           __typename
@@ -2243,7 +2270,7 @@ fragment UnitTestMetadata on TopicUnitTest {
       defaultUrlPath
       description
       kind
-      mappedStandardIds(locale: $locale, region: $region)
+      mappedStandardIds(kaLocale: $kaLocale, region: $region)
       title: translatedTitle
       expectedDoNCount: exerciseLength
       __typename
@@ -2264,7 +2291,7 @@ fragment CourseFieldsThreeLevels on Course {
     iconPath
     key
     kind
-    mappedStandardIds(locale: $locale, region: $region)
+    mappedStandardIds(kaLocale: $kaLocale, region: $region)
     title: translatedTitle
     __typename
   }
@@ -2275,8 +2302,8 @@ fragment LearnableContentFieldsThreeLevels on LearnableContent {
   contentId
   description
   kind
-  mappedStandardIds(locale: $locale, region: $region)
-  nodeUrl: urlWithinTopic
+  mappedStandardIds(kaLocale: $kaLocale, region: $region)
+  nodeUrl: defaultUrlPath
   slug
   title: translatedTitle
   __typename
@@ -2289,9 +2316,9 @@ fragment LessonAndChildrenFieldsThreeLevels on Lesson {
     iconPath
     key
     kind
-    mappedStandardIds(locale: $locale, region: $region)
+    mappedStandardIds(kaLocale: $kaLocale, region: $region)
     title: translatedTitle
-    children {
+    children: allChildrenV1 {
       __typename
       ...LearnableContentFieldsThreeLevels
       ... on Video {
@@ -2331,7 +2358,7 @@ fragment QuizAndTestFields on LearnableContent {
   }
   __typename
 }`,
-  contentTabTwoLevelQuery: `query contentTabTwoLevelQuery($courseId: String!, $region: String!, $locale: String!) {
+  contentTabTwoLevelQuery: `query contentTabTwoLevelQuery($courseId: String!, $region: String!, $kaLocale: String!) {
   courseById(id: $courseId) {
     id
     children: curatedChildren {
@@ -2343,7 +2370,7 @@ fragment QuizAndTestFields on LearnableContent {
         iconPath
         key
         kind
-        mappedStandardIds(locale: $locale, region: $region)
+        mappedStandardIds(kaLocale: $kaLocale, region: $region)
         title: translatedTitle
         children: allOrderedChildren {
           __typename
@@ -2355,7 +2382,7 @@ fragment QuizAndTestFields on LearnableContent {
             iconPath
             key
             kind
-            mappedStandardIds(locale: $locale, region: $region)
+            mappedStandardIds(kaLocale: $kaLocale, region: $region)
             title: translatedTitle
             __typename
           }
@@ -2370,7 +2397,7 @@ fragment QuizAndTestFields on LearnableContent {
       defaultUrlPath
       description
       kind
-      mappedStandardIds(locale: $locale, region: $region)
+      mappedStandardIds(kaLocale: $kaLocale, region: $region)
       title: translatedTitle
       expectedDoNCount: exerciseLength
       __typename
@@ -2391,7 +2418,7 @@ fragment CourseFields on Course {
     iconPath
     key
     kind
-    mappedStandardIds(locale: $locale, region: $region)
+    mappedStandardIds(kaLocale: $kaLocale, region: $region)
     title: translatedTitle
     __typename
   }
@@ -2402,8 +2429,8 @@ fragment LearnableContentFields on LearnableContent {
   contentId
   description
   kind
-  mappedStandardIds(locale: $locale, region: $region)
-  nodeUrl: urlWithinTopic
+  mappedStandardIds(kaLocale: $kaLocale, region: $region)
+  nodeUrl: defaultUrlPath
   slug
   title: translatedTitle
   __typename
@@ -2416,9 +2443,9 @@ fragment LessonAndChildrenFields on Lesson {
     iconPath
     key
     kind
-    mappedStandardIds(locale: $locale, region: $region)
+    mappedStandardIds(kaLocale: $kaLocale, region: $region)
     title: translatedTitle
-    children {
+    children: allChildrenV1 {
       __typename
       ...LearnableContentFields
       ... on Video {
@@ -3375,7 +3402,7 @@ fragment CourseMenuRevisionFields on CourseMenuRevision {
   courseProgresses: `query courseProgresses($courseIds: [String!]!) {
   user {
     id
-    courseProgresses(courseIds: $courseIds) {
+    courseProgressesV2(courseIds: $courseIds) {
       ...CourseProgress
       __typename
     }
@@ -3383,8 +3410,8 @@ fragment CourseMenuRevisionFields on CourseMenuRevision {
   }
 }
 
-fragment CourseProgress on SubjectProgress {
-  topic {
+fragment CourseProgress on CourseProgress {
+  curationNode {
     domainSlug
     iconPath
     id
@@ -3395,17 +3422,19 @@ fragment CourseProgress on SubjectProgress {
   }
   unitProgresses {
     lastWorkedOn
-    currentMastery {
+    currentMastery: currentMasteryV2 {
       percentage
+      skillsProficient
+      skillsTotal
       __typename
     }
-    topic {
+    curationNode {
       id
       iconPath
       title: translatedTitle
       relativeUrl
       masteryEnabled
-      subjectMasteryEnabled
+      courseMasteryEnabled
       __typename
     }
     __typename
@@ -4329,7 +4358,6 @@ fragment entry on TeamPageEntryForEditing {
         key
         lowQualityScore
         notifyOnAnswer
-        permalink
         qualityKind
         replyCount
         replyExpandKeys
@@ -4385,7 +4413,6 @@ fragment entry on TeamPageEntryForEditing {
       key
       lowQualityScore
       notifyOnAnswer
-      permalink
       qualityKind
       replyCount
       replyExpandKeys
@@ -4393,7 +4420,6 @@ fragment entry on TeamPageEntryForEditing {
       sumVotesIncremented
       upVoted
       ... on QuestionFeedback {
-        hasAnswered
         isOld
         __typename
       }
@@ -4470,7 +4496,6 @@ fragment entry on TeamPageEntryForEditing {
       key
       lowQualityScore
       notifyOnAnswer
-      permalink
       qualityKind
       replyCount
       replyExpandKeys
@@ -4478,7 +4503,6 @@ fragment entry on TeamPageEntryForEditing {
       sumVotesIncremented
       upVoted
       ... on QuestionFeedback {
-        hasAnswered
         answers {
           isLocked
           isPinned
@@ -4526,7 +4550,6 @@ fragment entry on TeamPageEntryForEditing {
           key
           lowQualityScore
           notifyOnAnswer
-          permalink
           qualityKind
           replyCount
           replyExpandKeys
@@ -4587,7 +4610,6 @@ fragment entry on TeamPageEntryForEditing {
           key
           lowQualityScore
           notifyOnAnswer
-          permalink
           qualityKind
           replyCount
           replyExpandKeys
@@ -4984,7 +5006,11 @@ fragment UserFields on User {
     nickname
     username
     birthdate
-    userLanguage
+    preferredKaLocale {
+      id
+      kaLocale
+      __typename
+    }
     region
     soundOn
     muteVideos
@@ -4993,6 +5019,7 @@ fragment UserFields on User {
     hideVisual
     prefersReducedMotion
     noColorInVideos
+    prefersAudioDescriptions
     colorSchemePreference
     pendingParentEmail
     profileRoot
@@ -5028,12 +5055,14 @@ fragment UserFields on User {
       id
       nickname
       username
+      isChild
       __typename
     }
     unmanagedChildren {
       id
       nickname
       username
+      isChild
       __typename
     }
     hasChildren
@@ -5062,8 +5091,8 @@ fragment UserFields on User {
   }
   sessionHash
 }`,
-  getActiveDonationAsks: `query getActiveDonationAsks {
-  activeDonationAsks {
+  getActiveDonationAsks: `query getActiveDonationAsks($surface: DonationSurface!) {
+  activeDonationAsks(surface: $surface) {
     id
     copy
     graphic
@@ -5181,7 +5210,7 @@ fragment UserFields on User {
 }`,
   getArticleForTeacherCampaignExtraCredit: `query getArticleForTeacherCampaignExtraCredit($slug: String!) {
   article(slug: $slug) {
-    nodeUrl: urlWithinTopic
+    nodeUrl: defaultUrlPath
     title
     kind
     contentId: id
@@ -5338,24 +5367,24 @@ fragment AssessmentItemTagFields on AssessmentItemTag {
   getClassesAndStudents: `query getClassesAndStudents {
   coach: user {
     id
-    studentLists: coachedClassrooms {
+    classrooms: coachedClassrooms {
       id
       descriptor
       cacheId
       name
       signupCode
       studentKaidsAndNicknames {
-        id
         kaid
         coachNickname
         __typename
       }
-      topics {
+      courses {
         id
         __typename
       }
       isK4dClassroom
       isChildAssignmentsClassroom
+      behavesAsRegularClassroom
       __typename
     }
     __typename
@@ -5365,7 +5394,7 @@ fragment AssessmentItemTagFields on AssessmentItemTag {
   coach: user {
     id
     nickname
-    studentLists: coachedClassrooms {
+    classrooms: coachedClassrooms {
       name
       id
       signupCode
@@ -5377,9 +5406,11 @@ fragment AssessmentItemTagFields on AssessmentItemTag {
       googleClassId
       googleClassName
       countStudents
-      hasAssignments
+      hasContentAssignments: hasAnyAssignments(filters: {assignmentTypes: [CONTENT]})
       hasCourseMasteryGoals: hasCourseMasteryAssignments(filter: NO_KMAP)
-      hasMasteryAssignments(filters: NO_KMAP)
+      hasUnitMasteryGoals: hasAnyAssignments(
+        filters: {assignmentTypes: [UNIT_MASTERY_GOAL]}
+      )
       classroomDistrictInfo {
         id
         isNweaMapSynced
@@ -5422,7 +5453,7 @@ fragment AssessmentItemTagFields on AssessmentItemTag {
         classWillBeRemovedInDays
         __typename
       }
-      topics {
+      courses {
         id
         key
         slug
@@ -5430,9 +5461,9 @@ fragment AssessmentItemTagFields on AssessmentItemTag {
         translatedStandaloneTitle
         iconPath
         domainSlug
-        isHighSchoolSubject
+        isHighSchoolCourse
         masteryEnabled
-        subjectMasteryEnabled
+        courseMasteryEnabled
         learnableContentSummary {
           countExercises
           __typename
@@ -5509,13 +5540,13 @@ fragment AssessmentItemTagFields on AssessmentItemTag {
   getClassroomRoster: `query getClassroomRoster($classDescriptor: String!, $teacherKaid: String!, $after: Int, $pageSize: Int) {
   coach: user {
     id
-    studentLists: coachedClassrooms {
+    classrooms: coachedClassrooms {
       id
       cacheId
       descriptor
       name
       signupCode
-      topics {
+      courses {
         id
         slug
         translatedStandaloneTitle
@@ -5546,7 +5577,7 @@ fragment AssessmentItemTagFields on AssessmentItemTag {
     key
     autoGenerated
     signupCode
-    topics {
+    courses {
       id
       key
       iconPath
@@ -5617,9 +5648,15 @@ fragment StudentField2 on StudentsPage {
   districtPrimaryOfferingAsTeacher
   coach: user {
     id
-    studentLists: coachedStudentLists {
+    classrooms: coachedClassrooms {
       id
       cacheId
+      __typename
+    }
+    userDistrictInfos {
+      id
+      hasKadSelfServe
+      primaryRole
       __typename
     }
     __typename
@@ -5628,7 +5665,7 @@ fragment StudentField2 on StudentsPage {
   getClassSelector: `query getClassSelector {
   coach: user {
     id
-    studentLists: coachedClassrooms {
+    classrooms: coachedClassrooms {
       id
       descriptor
       cacheId
@@ -5684,13 +5721,13 @@ fragment StudentField2 on StudentsPage {
       rosterSource
       founderDistrictInfo: teacherUserDistrictInfo {
         id
-        displayNameForTeacher
+        displayName
         kaid
         __typename
       }
-      teacherUserDistrictInfoIDs {
+      teacherUserDistrictInfos {
         id
-        displayNameForTeacher
+        displayName
         kaid
         __typename
       }
@@ -5745,7 +5782,7 @@ fragment StudentField2 on StudentsPage {
       id
       __typename
     }
-    topics {
+    courses {
       id
       key
       slug
@@ -6039,7 +6076,7 @@ fragment Badge on Badge {
     __typename
   }
 }`,
-  getContentForStandard: `query getContentForStandard($set: String!, $region: String, $standard: String) {
+  getContentForStandard: `query getContentForStandard($set: String!, $region: String!, $standard: String) {
   contentForStandardMappings(setId: $set, region: $region, standardId: $standard)
 }`,
   getContentItemProgressesForSatSkill: `query getContentItemProgressesForSatSkill($contentDescriptors: [String!]) {
@@ -6403,7 +6440,6 @@ fragment Badge on Badge {
     id
     cacheId
     studentKaidsAndNicknames {
-      id
       kaid
       coachNickname
       __typename
@@ -6462,12 +6498,12 @@ fragment Badge on Badge {
       ...CleverCoachRequestField
       __typename
     }
-    studentLists: coachedClassrooms {
+    classrooms: coachedClassrooms {
       id
       cacheId
       descriptor
       name
-      topics {
+      courses {
         id
         slug
         translatedStandaloneTitle
@@ -6707,7 +6743,6 @@ fragment StudentField1 on StudentsPage {
     bannerAfterHeader
     bannerAfterCopy
     week
-    weeks
     growthMindsetUrl
     certificateUrl
     bannerEnrollmentHeader
@@ -6716,13 +6751,13 @@ fragment StudentField1 on StudentsPage {
   }
   coach: user {
     id
-    coachedStudentLists: coachedClassrooms {
+    coachedClassrooms {
       id
       cacheId
       countStudents
       hasCourseMasteryGoals: hasCourseMasteryAssignments
       signupCode
-      topics {
+      courses {
         id
         masteryEnabled
         __typename
@@ -6767,21 +6802,27 @@ fragment StudentField1 on StudentsPage {
 fragment EmailSubscriptionFields on EmailSubscriptions {
   allEmailSubscription {
     checked
-    key
+    token
     __typename
   }
   answerNotificationEmailSubscription {
     checked
-    key
+    token
     __typename
   }
   newAssignmentNotificationEmailSubscription {
     checked
-    key
+    token
     __typename
   }
   parentReportEmailSubscriptions {
-    key
+    token
+    description
+    checked
+    __typename
+  }
+  districtAdminReportEmailSubscriptions {
+    token
     description
     checked
     __typename
@@ -6814,21 +6855,27 @@ fragment EmailSubscriptionFields on EmailSubscriptions {
 fragment EmailSubscriptionFields on EmailSubscriptions {
   allEmailSubscription {
     checked
-    key
+    token
     __typename
   }
   answerNotificationEmailSubscription {
     checked
-    key
+    token
     __typename
   }
   newAssignmentNotificationEmailSubscription {
     checked
-    key
+    token
     __typename
   }
   parentReportEmailSubscriptions {
-    key
+    token
+    description
+    checked
+    __typename
+  }
+  districtAdminReportEmailSubscriptions {
+    token
     description
     checked
     __typename
@@ -6840,11 +6887,11 @@ fragment EmailSubscriptionFields on EmailSubscriptions {
   }
   __typename
 }`,
-  getEotCCCardDetails: `query getEotCCCardDetails($taskId: String!, $topicId: String!) {
+  getEotCCCardDetails: `query getEotCCCardDetails($taskId: String!, $curationNodeId: String!) {
   user {
     id
     exerciseData {
-      subjectChallengeAttempt(taskId: $taskId, topicId: $topicId) {
+      courseChallengeAttempt(taskId: $taskId, courseId: $curationNodeId) {
         id
         numAttempted
         numCorrect
@@ -6873,11 +6920,11 @@ fragment EmailSubscriptionFields on EmailSubscriptions {
     __typename
   }
 }`,
-  getEotMCCardDetails: `query getEotMCCardDetails($taskId: String!, $topicId: String!) {
+  getEotMCCardDetails: `query getEotMCCardDetails($taskId: String!, $curationNodeId: String!) {
   user {
     id
     exerciseData {
-      masteryChallengeAttempt(taskId: $taskId, topicId: $topicId) {
+      masteryChallengeAttempt(taskId: $taskId, courseId: $curationNodeId) {
         id
         numAttempted
         numCorrect
@@ -6905,11 +6952,11 @@ fragment EmailSubscriptionFields on EmailSubscriptions {
     __typename
   }
 }`,
-  getEotQuizCardDetails: `query getEotQuizCardDetails($taskId: String!, $topicId: String!) {
+  getEotQuizCardDetails: `query getEotQuizCardDetails($taskId: String!, $curationNodeId: String!) {
   user {
     id
     exerciseData {
-      quizAttempt(taskId: $taskId, topicId: $topicId) {
+      quizAttempt(taskId: $taskId, unitId: $curationNodeId) {
         id
         numAttempted
         numCorrect
@@ -6938,11 +6985,11 @@ fragment EmailSubscriptionFields on EmailSubscriptions {
     __typename
   }
 }`,
-  getEotTestCardDetails: `query getEotTestCardDetails($taskId: String!, $topicId: String!) {
+  getEotTestCardDetails: `query getEotTestCardDetails($taskId: String!, $curationNodeId: String!) {
   user {
     id
     exerciseData {
-      unitTestAttempt(taskId: $taskId, topicId: $topicId) {
+      unitTestAttempt(taskId: $taskId, unitId: $curationNodeId) {
         id
         numAttempted
         numCorrect
@@ -7073,7 +7120,6 @@ fragment EmailSubscriptionFields on EmailSubscriptions {
       key
       lowQualityScore
       notifyOnAnswer
-      permalink
       qualityKind
       replyCount
       replyExpandKeys
@@ -7104,13 +7150,13 @@ fragment EmailSubscriptionFields on EmailSubscriptions {
   getFpmMasteryForTopic: `query getFpmMasteryForTopic($topicId: String!) {
   user {
     id
-    curationItemProgress(topicId: $topicId) {
+    curationNodeProgress(curationNodeId: $topicId) {
       masteryMap {
         progressKey
         status
         __typename
       }
-      currentMastery {
+      currentMastery: currentMasteryV2 {
         percentage
         pointsEarned
         pointsAvailable
@@ -7125,7 +7171,6 @@ fragment EmailSubscriptionFields on EmailSubscriptions {
   user(kaid: $kaid, username: $username) {
     id
     kaid
-    key
     email
     username
     profileRoot
@@ -7321,7 +7366,6 @@ fragment problemCardFields on ProblemCard {
   cardType
   done
   exerciseName
-  problemType
   __typename
 }
 
@@ -7479,7 +7523,6 @@ fragment userExerciseFields on UserExercise {
     id
     age
     isParent
-    isTeacher
     isAIGuideEnabled
     aiGuideEnrollmentGroup
     aiGuideDisabledReason
@@ -7501,7 +7544,6 @@ fragment userExerciseFields on UserExercise {
       }
       __typename
     }
-    hasKhanmigoViaStripe
     everHadKhanmigoViaStripe
     aiGuideAccessPlans {
       id
@@ -7528,14 +7570,16 @@ fragment userExerciseFields on UserExercise {
   getLearnMenuProgress: `query getLearnMenuProgress($slugs: [String!]) {
   user {
     id
-    subjectProgressesBySlug(slugs: $slugs) {
-      topic {
+    courseProgressesBySlug(slugs: $slugs) {
+      curationNode {
         id
         slug
         __typename
       }
-      currentMastery {
+      currentMastery: currentMasteryV2 {
         percentage
+        skillsProficient
+        skillsTotal
         __typename
       }
       __typename
@@ -7600,7 +7644,7 @@ fragment userExerciseFields on UserExercise {
   getLearnStormDashboard: `query getLearnStormDashboard($classDescriptor: String!) {
   coach: user {
     id
-    studentLists: coachedClassrooms {
+    classrooms: coachedClassrooms {
       id
       cacheId
       name
@@ -7834,7 +7878,7 @@ fragment CoachRequestAcceptedNotificationType on CoachRequestAcceptedNotificatio
     cacheId
     id
     name
-    topics {
+    courses {
       id
       slug
       iconUrl
@@ -7917,7 +7961,7 @@ fragment ProgramFeedbackNotificationType on ProgramFeedbackNotification {
   authorAvatarSrc
   authorNickname
   feedbackType
-  translatedScratchpadTitle
+  translatedProgramTitle
   content
   __typename
 }
@@ -8037,7 +8081,10 @@ fragment clarificationFragment on OfficialClarification {
     profile {
       programs {
         id
-        authorKaid
+        author {
+          kaid
+          __typename
+        }
         authorNickname
         deleted
         displayableSpinoffCount
@@ -8053,16 +8100,30 @@ fragment clarificationFragment on OfficialClarification {
     __typename
   }
 }`,
-  getProfileWidgets: `query getProfileWidgets($kaid: String!) {
+  getProfileWidgets: `query getProfileWidgets($kaid: String!, $programsSort: ListProgramSortOrder!) {
+  actorUser: user {
+    id
+    canManageDistrictStudent(studentKaid: $kaid)
+    __typename
+  }
   user(kaid: $kaid) {
     id
     kaid
     badgeCounts
     isChild
+    isActor
+    isCoachedByActor
+    isManagedByActor
+    canViewUserProgress: actorHasUserScopedPermission(
+      capability: CAN_VIEW_USER_PROGRESS
+    )
     profile {
       programs {
         id
-        authorKaid
+        author {
+          kaid
+          __typename
+        }
         authorNickname
         deleted
         displayableSpinoffCount
@@ -8075,10 +8136,13 @@ fragment clarificationFragment on OfficialClarification {
       }
       __typename
     }
-    programs(sort: TOP, pageInfo: {itemsPerPage: 2}) {
+    programs(sort: $programsSort, pageInfo: {itemsPerPage: 2}) {
       programs {
         id
-        authorKaid
+        author {
+          kaid
+          __typename
+        }
         authorNickname
         deleted
         displayableSpinoffCount
@@ -8180,7 +8244,7 @@ fragment Badge on Badge {
       sailthruSubscriptions {
         checked
         description
-        key
+        token
         __typename
       }
       __typename
@@ -8194,7 +8258,7 @@ fragment Badge on Badge {
       sailthruSubscriptions {
         checked
         description
-        key
+        token
         __typename
       }
       __typename
@@ -8657,7 +8721,6 @@ fragment Badge on Badge {
     id
     cacheId
     studentKaidsAndNicknames {
-      id
       kaid
       coachNickname
       __typename
@@ -8678,7 +8741,11 @@ fragment Badge on Badge {
     nickname
     username
     birthdate
-    userLanguage
+    preferredKaLocale {
+      id
+      kaLocale
+      __typename
+    }
     region
     soundOn
     muteVideos
@@ -8686,6 +8753,7 @@ fragment Badge on Badge {
     hideVisual
     prefersReducedMotion
     noColorInVideos
+    prefersAudioDescriptions
     includesDistrictOwnedData
     includesCentrallyOwnedDistrictData
     settingsCanBeModByLoggedInUser
@@ -8923,7 +8991,7 @@ fragment Badge on Badge {
       campaign {
         id
         live
-        eligibleLocale
+        eligibleKaLocale
         eligibleCountryCodes
         campaignName
         promoSite
@@ -9350,7 +9418,7 @@ fragment Badge on Badge {
     id
     classroomDistrictInfos {
       id
-      teacherUserDistrictInfoIDs {
+      teacherUserDistrictInfos {
         id
         kaid
         __typename
@@ -9751,10 +9819,10 @@ fragment Badge on Badge {
   getUserInfoForLinking: `query getUserInfoForLinking($userDistrictInfoUuid: ID!) {
   userDistrictInfo(uuid: $userDistrictInfoUuid) {
     id
-    districtProvidedEmail
-    districtProvidedFirstName
-    districtProvidedLastName
-    districtProvidedFullName
+    email
+    firstName
+    lastName
+    fullName
     districtProvidedBirthYear
     districtProvidedBirthMonth
     primaryRole
@@ -9769,13 +9837,13 @@ fragment Badge on Badge {
   getUserInfoForSubjectProgress: `query getUserInfoForSubjectProgress($topicId: String!) {
   user {
     id
-    curationItemProgress(topicId: $topicId) {
+    curationNodeProgress(curationNodeId: $topicId) {
       masteryMap {
         progressKey
         status
         __typename
       }
-      currentMastery {
+      currentMastery: currentMasteryV2 {
         percentage
         pointsEarned
         pointsAvailable
@@ -9815,15 +9883,15 @@ fragment CommonContentItemProgressesFragment on ContentItemProgress {
 
 fragment CommonUserInfoFragment on User {
   id
-  curationItemProgress(topicId: $topicId) {
+  curationNodeProgress(curationNodeId: $topicId) {
     masteryEnabled
-    subjectMasteryEnabled
+    courseMasteryEnabled
     masteryMap {
       progressKey
       status
       __typename
     }
-    currentMastery {
+    currentMastery: currentMasteryV2 {
       percentage
       pointsEarned
       pointsAvailable
@@ -9878,15 +9946,15 @@ fragment CommonContentItemProgressesFragment on ContentItemProgress {
 
 fragment CommonUserInfoFragment on User {
   id
-  curationItemProgress(topicId: $topicId) {
+  curationNodeProgress(curationNodeId: $topicId) {
     masteryEnabled
-    subjectMasteryEnabled
+    courseMasteryEnabled
     masteryMap {
       progressKey
       status
       __typename
     }
-    currentMastery {
+    currentMastery: currentMasteryV2 {
       percentage
       pointsEarned
       pointsAvailable
@@ -10095,7 +10163,7 @@ fragment CommonUserInfoFragment on User {
   }
 }`,
   getVideoListAndLocalesForLiteLocale: `query getVideoListAndLocalesForLiteLocale($kaLocale: String!) {
-  videoListingForLocale(kaLocale: $kaLocale) {
+  videoListingForKaLocale(kaLocale: $kaLocale) {
     title
     description
     videos {
@@ -10107,7 +10175,7 @@ fragment CommonUserInfoFragment on User {
     }
     __typename
   }
-  localesForLanguagePicker(includeEnglish: false, includeFake: false) {
+  localesForLanguagePicker {
     id
     localName
     kaLocale
@@ -10115,7 +10183,7 @@ fragment CommonUserInfoFragment on User {
   }
 }`,
   getVideoListForLiteLocale: `query getVideoListForLiteLocale($kaLocale: String!) {
-  videoListingForLocale(kaLocale: $kaLocale) {
+  videoListingForKaLocale(kaLocale: $kaLocale) {
     videos {
       id
       youtubeId
@@ -10601,7 +10669,6 @@ fragment gtp_essayScoresFragment on EssayScores {
     kaid
     title
     insights {
-      interests
       topics
       offTopic
       safety
@@ -10788,7 +10855,7 @@ fragment gtp_essayScoresFragment on EssayScores {
               __typename
             }
             signupCode
-            topics {
+            courses {
               id
               __typename
             }
@@ -10796,7 +10863,7 @@ fragment gtp_essayScoresFragment on EssayScores {
             isKacPilotClassroom
             isKmapClassroom
             isK4dClassroom
-            isChildAssignmentsClassroom
+            behavesAsRegularClassroom
             __typename
           }
           showAssignments
@@ -10827,14 +10894,16 @@ fragment gtp_essayScoresFragment on EssayScores {
     programs {
       id
       key
-      authorKaid
+      author {
+        kaid
+        __typename
+      }
       authorNickname
       displayableSpinoffCount
       imagePath
       sumVotesIncremented
       translatedTitle: title
       url
-      userAuthoredContentType
       __typename
     }
     __typename
@@ -10883,11 +10952,13 @@ fragment gtp_essayScoresFragment on EssayScores {
   isDigitalSatStudent: `query isDigitalSatStudent {
   user {
     id
-    mathProgress: curationItemProgress(topicId: "x0fcc98a58ba3bea7") {
+    mathProgress: curationNodeProgress(curationNodeId: "x0fcc98a58ba3bea7") {
       lastWorkedOn
       __typename
     }
-    readingAndWritingProgress: curationItemProgress(topicId: "x0d47bcec73eb6c4b") {
+    readingAndWritingProgress: curationNodeProgress(
+      curationNodeId: "x0d47bcec73eb6c4b"
+    ) {
       lastWorkedOn
       __typename
     }
@@ -11264,7 +11335,7 @@ fragment BaseFolder on Folder {
         assignedDate
         __typename
       }
-      course: topic {
+      course {
         id
         slug
         domainSlug
@@ -11287,7 +11358,6 @@ fragment BaseFolder on Folder {
       __typename
     }
     studentKaidsAndNicknames {
-      id
       kaid
       coachNickname
       __typename
@@ -11300,7 +11370,7 @@ fragment BaseFolder on Folder {
         id
         kaid
         gradeLevel
-        displayNameForTeacher
+        displayName
         suggestedGradeBandKey
         previousMathAssessment {
           id
@@ -11339,7 +11409,7 @@ fragment BaseFolder on Folder {
     }
     __typename
   }
-  kmapTopics {
+  kmapCourses {
     id
     slug
     strand
@@ -11451,7 +11521,6 @@ fragment BaseFolder on Folder {
     id
     cacheId
     studentKaidsAndNicknames {
-      id
       kaid
       coachNickname
       __typename
@@ -11470,7 +11539,7 @@ fragment BaseFolder on Folder {
         kaid
         __typename
       }
-      course: topic {
+      course {
         id
         ... on KMapTopic {
           strand
@@ -11489,11 +11558,7 @@ fragment BaseFolder on Folder {
     filters: {progressFrom: $progressFrom, progressUpTo: $progressUpTo}
   ) {
     rows {
-      studentKaidAndNickname: studentKaidsAndNickname {
-        id
-        kaid
-        __typename
-      }
+      kaid
       totalMinutes
       assignedCourseMasteryGoalId
       skillsLeveledUp
@@ -11572,7 +11637,10 @@ fragment BaseFolder on Folder {
     programs {
       id
       key
-      authorKaid
+      author {
+        kaid
+        __typename
+      }
       authorNickname
       displayableSpinoffCount
       imagePath
@@ -11611,7 +11679,10 @@ fragment BaseFolder on Folder {
     programs {
       id
       key
-      authorKaid
+      author {
+        kaid
+        __typename
+      }
       authorNickname
       displayableSpinoffCount
       imagePath
@@ -11649,7 +11720,7 @@ fragment BaseFolder on Folder {
   }
 }`,
   localesForI18nSuggestBannerQuery: `query localesForI18nSuggestBannerQuery {
-  localesForLanguagePicker(includeEnglish: true, includeFake: false) {
+  localesForLanguagePicker {
     id
     localName
     kaLocale
@@ -11658,7 +11729,7 @@ fragment BaseFolder on Folder {
   }
 }`,
   localesForLangDropdownQuery: `query localesForLangDropdownQuery {
-  localesForLanguagePicker(includeEnglish: true, includeFake: false) {
+  localesForLanguagePicker {
     id
     localName
     kaLocale
@@ -11668,7 +11739,7 @@ fragment BaseFolder on Folder {
   }
 }`,
   localesForLangPickerQuery: `query localesForLangPickerQuery {
-  localesForLanguagePicker(includeEnglish: true, includeFake: false) {
+  localesForLanguagePicker {
     id
     localName
     kaLocale
@@ -11688,14 +11759,15 @@ fragment BaseFolder on Folder {
     __typename
   }
 }`,
-  loggedInUserQuery: `query loggedInUserQuery {
+  loggedInUserQuery: `query loggedInUserQuery($devBypassFamiliesRolloutFlag: Boolean) {
   user {
     id
     kaid
     canAccessDistrictsHomepage
     isTeacher
+    isParent
+    hasChildren
     hasClasses
-    hasUnresolvedInvitations
     isInKacPilotDistrict
     preferredKaLocale {
       id
@@ -11714,6 +11786,9 @@ fragment BaseFolder on Folder {
     }
     homepageUrl
     canAccessKaclBasedOnUserRequest
+    canAccessKAFamiliesBasedOnUserRequest(
+      devBypassFamiliesRolloutFlag: $devBypassFamiliesRolloutFlag
+    )
     hasUnifiedTeacherRole: hasUnifiedUserRole(role: TEACHER)
     hasUnifiedCoachRole: hasUnifiedUserRole(role: COACH)
     age
@@ -11721,7 +11796,7 @@ fragment BaseFolder on Folder {
     classrooms {
       id
       cacheId
-      isChildAssignmentsClassroom
+      behavesAsRegularClassroom
       __typename
     }
     __typename
@@ -11818,7 +11893,6 @@ fragment BaseFolder on Folder {
       __typename
     }
     students: studentKaidsAndNicknames {
-      id
       kaid
       coachNickname
       __typename
@@ -11870,7 +11944,6 @@ fragment BaseFolder on Folder {
     masteryTowerLeaderboard {
       classDescriptor
       masteryTowerName
-      sessionCount
       score
       __typename
     }
@@ -12327,7 +12400,7 @@ fragment BaseFolder on Folder {
     districtGradeLevel
     cleverId
     isDistrictSynced
-    classPickerSubjectProgresses {
+    classPickerCourseProgresses {
       ...CourseProgress
       __typename
     }
@@ -12349,8 +12422,8 @@ fragment BaseFolder on Folder {
   }
 }
 
-fragment CourseProgress on SubjectProgress {
-  topic {
+fragment CourseProgress on CourseProgress {
+  curationNode {
     domainSlug
     iconPath
     id
@@ -12361,17 +12434,19 @@ fragment CourseProgress on SubjectProgress {
   }
   unitProgresses {
     lastWorkedOn
-    currentMastery {
+    currentMastery: currentMasteryV2 {
       percentage
+      skillsProficient
+      skillsTotal
       __typename
     }
-    topic {
+    curationNode {
       id
       iconPath
       title: translatedTitle
       relativeUrl
       masteryEnabled
-      subjectMasteryEnabled
+      courseMasteryEnabled
       __typename
     }
     __typename
@@ -12529,6 +12604,7 @@ fragment CourseProgress on SubjectProgress {
       id
       coachNickname
       kaid
+      isChild
       isUnderAgeGateManagedByActor
       avatar {
         name
@@ -12743,6 +12819,7 @@ fragment ProblemAttemptFields on ProblemAttempt {
     created
     creatorProfile: author {
       id
+      kaid
       nickname
       profileRoot
       profile {
@@ -12764,7 +12841,6 @@ fragment ProblemAttemptFields on ProblemAttempt {
     imagePath
     isProjectOrFork: originIsProject
     isOwner
-    kaid: authorKaid
     key
     newUrlPath
     originScratchpad: originProgram {
@@ -12787,7 +12863,7 @@ fragment ProblemAttemptFields on ProblemAttempt {
     sumVotesIncremented
     title
     topic: parentCurationNode {
-      id
+      contentId
       nodeSlug: slug
       relativeUrl
       slug
@@ -12847,13 +12923,13 @@ fragment ProblemAttemptFields on ProblemAttempt {
 }
 `,
   ProgressByStudent: `query ProgressByStudent($assignmentFilters: CoachAssignmentFilters, $classDescriptor: String!, $pageSize: Int, $after: ID) {
-  classroom: classroomByDescriptor(descriptor: $classDescriptor) {
+  classroom: classroomByDescriptorV2(descriptor: $classDescriptor) {
     id
     cacheId
     descriptor
     name
     studentKaidsAndNicknames {
-      id
+      kaid
       coachNickname
       __typename
     }
@@ -12867,6 +12943,7 @@ fragment ProblemAttemptFields on ProblemAttempt {
       }
       __typename
     }
+    isChildAssignmentsClassroom
     assignmentsPage(filters: $assignmentFilters, after: $after, pageSize: $pageSize) {
       assignments {
         id
@@ -12880,8 +12957,17 @@ fragment ProblemAttemptFields on ProblemAttempt {
           __typename
         }
         itemCompletionStates: itemCompletionStatesForAllStudents {
+          exerciseAttempts {
+            id
+            __typename
+          }
+          essaySession {
+            id
+            __typename
+          }
           completedOn
           studentKaid
+          state
           bestScore {
             numAttempted
             numCorrect
@@ -12954,7 +13040,10 @@ fragment ProblemAttemptFields on ProblemAttempt {
       programs {
         id
         key
-        authorKaid
+        author {
+          kaid
+          __typename
+        }
         authorNickname
         displayableSpinoffCount
         imagePath
@@ -13361,7 +13450,7 @@ fragment ProblemAttemptFields on ProblemAttempt {
     __typename
   }
 }`,
-  SkillsMetadataAndNoStudentsQuery: `query SkillsMetadataAndNoStudentsQuery($selectedMasteryCourseIds: [String]!) {
+  SkillsMetadataAndNoStudentsQuery: `query SkillsMetadataAndNoStudentsQuery($selectedMasteryCourseIds: [String]!, $region: String!) {
   coursesByIds(ids: $selectedMasteryCourseIds) {
     id
     unitChildren {
@@ -13373,7 +13462,7 @@ fragment ProblemAttemptFields on ProblemAttempt {
         translatedTitle
         translatedDescription
         defaultUrlPath
-        mappedStandards {
+        mappedStandards(region: $region) {
           id
           standardId
           __typename
@@ -13397,13 +13486,12 @@ fragment ProblemAttemptFields on ProblemAttempt {
     __typename
   }
 }`,
-  SkillsMetadataAndStudentsQuery: `query SkillsMetadataAndStudentsQuery($selectedMasteryCourseIds: [String]!, $classDescriptor: String!, $region: String!, $locale: String!) {
+  SkillsMetadataAndStudentsQuery: `query SkillsMetadataAndStudentsQuery($selectedMasteryCourseIds: [String]!, $classDescriptor: String!, $region: String!, $kaLocale: String!) {
   classroom: classroomByDescriptorV2(descriptor: $classDescriptor) {
     id
     descriptor
     cacheId
     studentKaidsAndNicknames {
-      id
       kaid
       coachNickname
       __typename
@@ -13421,7 +13509,7 @@ fragment ProblemAttemptFields on ProblemAttempt {
         translatedTitle
         translatedDescription
         defaultUrlPath
-        mappedStandards(region: $region, locale: $locale) {
+        mappedStandards(region: $region, kaLocale: $kaLocale) {
           id
           standardId
           __typename
@@ -13527,7 +13615,7 @@ fragment TranslatedContentFields on LearnableContent {
   StudentKmapPlacementQuery: `query StudentKmapPlacementQuery($classDescriptor: String!, $studentKaid: String!) {
   student: user(kaid: $studentKaid) {
     id
-    assignments: subjectMasteryAssignments(
+    assignments: courseMasteryAssignments(
       filter: KMAP
       classroomDescriptor: $classDescriptor
     ) {
@@ -13537,7 +13625,7 @@ fragment TranslatedContentFields on LearnableContent {
         assignedDate
         __typename
       }
-      course: topic {
+      course {
         id
         slug
         domainSlug
@@ -13550,7 +13638,7 @@ fragment TranslatedContentFields on LearnableContent {
       }
       studentProgress: studentProgressV2 {
         kaid
-        currentMastery {
+        currentMastery: currentMasteryV2 {
           percentage
           __typename
         }
@@ -13569,7 +13657,7 @@ fragment TranslatedContentFields on LearnableContent {
         id
         kaid
         gradeLevel
-        displayNameForTeacher
+        displayName
         suggestedGradeBandKey
         previousMathAssessment {
           id
@@ -13608,7 +13696,7 @@ fragment TranslatedContentFields on LearnableContent {
     }
     __typename
   }
-  kmapTopics {
+  kmapCourses {
     id
     slug
     strand
@@ -13700,6 +13788,7 @@ fragment TranslatedContentFields on LearnableContent {
       dueDate
       course {
         id
+        kaLocale
         slug
         domainSlug
         translatedTitle
@@ -13724,6 +13813,8 @@ fragment TranslatedContentFields on LearnableContent {
           percentage
           pointsEarned
           pointsAvailable
+          skillsProficient
+          skillsTotal
           __typename
         }
         __typename
@@ -13748,13 +13839,12 @@ fragment TranslatedContentFields on LearnableContent {
       studentUserDistrictInfos {
         id
         kaid
-        displayNameForTeacher
+        displayName
         __typename
       }
       __typename
     }
     studentKaidsAndNicknames {
-      id
       kaid
       coachNickname
       __typename
@@ -14782,7 +14872,7 @@ fragment tapTranslationFreshness on TAPTranslationFreshness {
   }
   user {
     id
-    latestCourseChallengeAttempt(courseId: $subjectId) {
+    latestCourseChallengeAttemptV2(courseId: $subjectId) {
       id
       canResume
       completedDate
@@ -14804,7 +14894,7 @@ fragment tapTranslationFreshness on TAPTranslationFreshness {
       }
       __typename
     }
-    subjectProgress(topicId: $subjectId) {
+    courseProgress(courseId: $subjectId) {
       notification {
         dismissalKey
         modifiedUnits {
@@ -14815,13 +14905,15 @@ fragment tapTranslationFreshness on TAPTranslationFreshness {
       }
       unitProgresses {
         masteryEnabled
-        currentMastery {
+        currentMastery: currentMasteryV2 {
           percentage
           pointsEarned
           pointsAvailable
+          skillsProficient
+          skillsTotal
           __typename
         }
-        topic {
+        curationNode {
           id
           __typename
         }
@@ -14922,7 +15014,7 @@ fragment tapTranslationFreshness on TAPTranslationFreshness {
         }
         assignedDate
         dueDate
-        studentList {
+        classroom {
           id
           cacheId
           signupCode
@@ -14952,10 +15044,22 @@ fragment tapTranslationFreshness on TAPTranslationFreshness {
           itemPickerStrategy
           __typename
         }
-        domainId
-        courseId
-        unitId
-        lessonId
+        domain {
+          id
+          __typename
+        }
+        course {
+          id
+          __typename
+        }
+        unit {
+          id
+          __typename
+        }
+        lesson {
+          id
+          __typename
+        }
         __typename
       }
       pageInfo {
@@ -14974,6 +15078,7 @@ fragment ContentFields on LearnableContent {
   kind
   title: translatedTitle
   defaultUrlPath
+  kaLocale
   topicPaths {
     path {
       id
@@ -14986,18 +15091,7 @@ fragment ContentFields on LearnableContent {
   description: translatedDescription
   thumbnailUrl
   slug
-  ... on Exercise {
-    expectedDoNCount: exerciseLength
-    timeEstimate {
-      lowerBound
-      upperBound
-      __typename
-    }
-    __typename
-  }
   ... on Video {
-    youtubeId
-    translatedYoutubeId
     duration
     __typename
   }
@@ -15028,7 +15122,7 @@ fragment AssignmentData on Assignment {
     contentKind
     slug
     translatedTitle
-    parentTopic {
+    parentCurationNode {
       id
       parent {
         id
@@ -15054,8 +15148,14 @@ fragment AssignmentData on Assignment {
     }
     __typename
   }
-  courseId
-  domainId
+  course {
+    id
+    __typename
+  }
+  domain {
+    id
+    __typename
+  }
   dueDate
   exerciseConfig {
     itemPickerStrategy
@@ -15085,14 +15185,12 @@ fragment AssignmentData on Assignment {
     }
     __typename
   }
-  lessonId
   unit {
     id
     masteryEnabled
     translatedTitle
     __typename
   }
-  unitId
   __typename
 }`,
   UserAssignmentsPage: `query UserAssignmentsPage($classroomDescriptor: String!, $dueAfterISO: DateTime, $pageSize: Int!, $cursor: ID) {
@@ -15130,7 +15228,7 @@ fragment AssignmentData on Assignment {
     contentKind
     slug
     translatedTitle
-    parentTopic {
+    parentCurationNode {
       id
       parent {
         id
@@ -15156,8 +15254,14 @@ fragment AssignmentData on Assignment {
     }
     __typename
   }
-  courseId
-  domainId
+  course {
+    id
+    __typename
+  }
+  domain {
+    id
+    __typename
+  }
   dueDate
   exerciseConfig {
     itemPickerStrategy
@@ -15187,14 +15291,12 @@ fragment AssignmentData on Assignment {
     }
     __typename
   }
-  lessonId
   unit {
     id
     masteryEnabled
     translatedTitle
     __typename
   }
-  unitId
   __typename
 }`,
   UserClassroomsInfo: `query UserClassroomsInfo($teacherKaid: String) {
@@ -15229,10 +15331,10 @@ fragment AssignmentData on Assignment {
     }
     userDistrictInfo {
       id
-      districtProvidedEmail
-      districtProvidedFirstName
-      districtProvidedLastName
-      districtProvidedFullName
+      email
+      firstName
+      lastName
+      fullName
       districtProvidedBirthYear
       districtProvidedBirthMonth
       primaryRole
@@ -15327,8 +15429,8 @@ fragment AssignmentData on Assignment {
         id
         kaid
         uuid
-        displayNameForTeacher
-        districtProvidedEmail
+        displayName
+        email
         __typename
       }
       district {
@@ -15338,7 +15440,6 @@ fragment AssignmentData on Assignment {
       __typename
     }
     studentKaidsAndNicknames {
-      id
       kaid
       coachNickname
       __typename
@@ -15393,7 +15494,7 @@ fragment AssignmentData on Assignment {
     id
     assignmentDueNext {
       id
-      studentList {
+      classroom {
         ...Classroom
         __typename
       }
@@ -15402,7 +15503,7 @@ fragment AssignmentData on Assignment {
     assignmentsPageForContentItems(contentDescriptors: $contentDescriptors) {
       assignments {
         id
-        studentList {
+        classroom {
           ...Classroom
           __typename
         }
@@ -15414,11 +15515,11 @@ fragment AssignmentData on Assignment {
   }
 }
 
-fragment Classroom on StudentList {
+fragment Classroom on Classroom {
   cacheId
   coachKaid
   descriptor
-  hasAssignments
+  hasContentAssignments: hasAnyAssignments(filters: {assignmentTypes: [CONTENT]})
   id
   name
   signupCode
@@ -15521,7 +15622,7 @@ fragment BasicContentItemProgress on ContentItemProgress {
       numCorrect
       numAttempted
       isCompleted
-      topicId
+      unitId
       __typename
     }
     __typename
@@ -15589,7 +15690,10 @@ fragment BasicContentItemProgress on ContentItemProgress {
       programs {
         id
         key
-        authorKaid
+        author {
+          kaid
+          __typename
+        }
         authorNickname
         displayableSpinoffCount
         imagePath
@@ -15680,6 +15784,10 @@ fragment BasicContentItemProgress on ContentItemProgress {
       votes
       __typename
     }
+    __typename
+  }
+  user(kaid: $kaid) {
+    id
     hellbanActions {
       date
       isHellban
@@ -15688,10 +15796,6 @@ fragment BasicContentItemProgress on ContentItemProgress {
       urlsafeKey
       __typename
     }
-    __typename
-  }
-  user(kaid: $kaid) {
-    id
     notifications(notificationClass: MOD_NOTIFICATION) {
       notifications {
         date
@@ -15728,10 +15832,7 @@ fragment SharedFeedbackFields on Feedback {
   key
   lowQualityScore
   notifyOnAnswer
-  permalink
-  relativeUrl
   replyCount
-  restrictPosting
   showLowQualityNotice
   sumVotesIncremented
   upVoted
@@ -16352,10 +16453,10 @@ fragment contentSearchLearnableContent on LearnableContent {
     __typename
   }
 }`,
-  MappedStandardsForContent: `query MappedStandardsForContent($contentDescriptor: String!, $locale: String, $region: String) {
+  MappedStandardsForContent: `query MappedStandardsForContent($contentDescriptor: String!, $kaLocale: String, $region: String!) {
   standards: standardMappingsForContent(
     contentDescriptor: $contentDescriptor
-    locale: $locale
+    kaLocale: $kaLocale
     region: $region
   ) {
     setId
@@ -16455,7 +16556,7 @@ fragment contentSearchLearnableContent on LearnableContent {
       name
       descriptor
       students: studentKaidsAndNicknames {
-        id
+        kaid
         nickname: coachNickname
         __typename
       }
@@ -16792,6 +16893,7 @@ fragment contentSearchLearnableContent on LearnableContent {
         translatedTitle
         __typename
       }
+      productFeature
       info {
         minutes
         leveledToProficient
@@ -16859,7 +16961,6 @@ fragment contentSearchLearnableContent on LearnableContent {
     id
     cacheId
     studentKaidsAndNicknames {
-      id
       kaid
       coachNickname
       __typename
@@ -16977,6 +17078,8 @@ fragment contentSearchLearnableContent on LearnableContent {
         kaid
         currentMasteryV2 {
           percentage
+          skillsProficient
+          skillsTotal
           __typename
         }
         __typename
@@ -17069,7 +17172,7 @@ fragment contentSearchLearnableContent on LearnableContent {
     __typename
   }
 }`,
-  GetSetOfStandards: `query GetSetOfStandards($setId: String!, $region: String) {
+  GetSetOfStandards: `query GetSetOfStandards($setId: String!, $region: String!) {
   setOfStandards(setId: $setId, region: $region) {
     id
     isDiscoverable
@@ -17083,13 +17186,14 @@ fragment contentSearchLearnableContent on LearnableContent {
       coverage
       children
       groupLabel
-      mappedContent {
+      mappedContent(region: $region) {
         ... on LearnableContent {
           id
           contentKind
           title
           urlWithinStandardSet(setId: $setId)
           defaultUrlPath
+          isListedForLearners
           __typename
         }
         ... on Exercise {
@@ -17124,7 +17228,7 @@ fragment contentSearchLearnableContent on LearnableContent {
   user {
     id
     courseProgressesV2(courseIds: $ids) {
-      topic {
+      curationNode {
         domainSlug
         iconPath
         id
@@ -17135,7 +17239,7 @@ fragment contentSearchLearnableContent on LearnableContent {
       }
       unitProgresses {
         lastWorkedOn
-        topic {
+        curationNode {
           id
           iconPath
           title
@@ -17149,13 +17253,14 @@ fragment contentSearchLearnableContent on LearnableContent {
     __typename
   }
 }`,
-  courseProgressQuery: `query courseProgressQuery($topicId: String!) {
+  courseProgressQuery: `query courseProgressQuery($courseId: String!) {
   user {
     id
-    courseProgress(topicId: $topicId) {
+    courseProgress(courseId: $courseId) {
       currentMasteryV2 {
-        percentage
         pointsEarned
+        skillsProficient
+        skillsTotal
         __typename
       }
       masteryMap {
@@ -17167,6 +17272,8 @@ fragment contentSearchLearnableContent on LearnableContent {
         currentMasteryV2 {
           percentage
           pointsEarned
+          skillsProficient
+          skillsTotal
           __typename
         }
         unitId
@@ -17175,7 +17282,7 @@ fragment contentSearchLearnableContent on LearnableContent {
       __typename
     }
     exerciseData {
-      masteryChallengeStatus(courseId: $topicId) {
+      masteryChallengeStatus(courseId: $courseId) {
         totalQuestions
         isEligible
         currentAttempt {
@@ -17190,12 +17297,11 @@ fragment contentSearchLearnableContent on LearnableContent {
       }
       __typename
     }
-    latestCourseChallengeAttempt(courseId: $topicId) {
+    latestCourseChallengeAttemptV2(courseId: $courseId) {
       id
       numAttempted
       numCorrect
       completedDate
-      canResume
       isCompleted
       __typename
     }
@@ -17289,7 +17395,7 @@ fragment contentSearchLearnableContent on LearnableContent {
         __typename
       }
       dueDate
-      topic {
+      course {
         ... on KMapTopic {
           strandKey
           band
@@ -17312,6 +17418,8 @@ fragment contentSearchLearnableContent on LearnableContent {
           percentage
           pointsEarned
           pointsAvailable
+          skillsProficient
+          skillsTotal
           __typename
         }
         __typename
@@ -17511,7 +17619,7 @@ fragment contentSearchLearnableContent on LearnableContent {
       duration
       __typename
     }
-    parentTopic {
+    parentCurationNode {
       id
       slug
       translatedTitle
@@ -17919,22 +18027,16 @@ fragment ProjectRevision on ProjectRevision {
     __typename
   }
 }`,
-  getIndexedContentSearchResults: `query getIndexedContentSearchResults($query: String!, $allowedTopicAncestors: [String], $contentKinds: [String], $pageNum: Int, $numResults: Int) {
+  getIndexedContentSearchResults: `query getIndexedContentSearchResults($query: String!, $allowedCurationNodeAncestorSlugs: [String], $contentKinds: [String], $pageNum: Int, $numResults: Int) {
   searchPage(
     query: $query
-    allowedTopicAncestors: $allowedTopicAncestors
+    allowedCurationNodeAncestorSlugs: $allowedCurationNodeAncestorSlugs
     contentKinds: $contentKinds
     pageNum: $pageNum
     numResults: $numResults
   ) {
     metadata {
       currentPage
-      numPages
-      resultCount
-      __typename
-    }
-    pageInfo {
-      nextCursor
       __typename
     }
     results {
@@ -18132,7 +18234,7 @@ fragment ExerciseRevision on ExerciseRevision {
       cacheId
       id
       studentKaidsAndNicknames {
-        id
+        kaid
         coachNickname
         __typename
       }
@@ -18223,6 +18325,7 @@ fragment ExerciseRevision on ExerciseRevision {
               exercise {
                 id
                 translatedTitle
+                defaultUrlPath
                 __typename
               }
               __typename
@@ -18300,23 +18403,15 @@ fragment ActivitySessionSkillLevels on SkillLevelChange {
       __typename
     }
     hiddenEverywhere: deleted
-    description
-    spinoffCount: displayableSpinoffCount
-    docsUrlPath
     flags
     flaggedByKaids
     isFlaggedByCurrentUser
     height
     hiddenFromHotlist: hideFromHotlist
     id
-    imagePath
-    originIsProject
     isOwner
-    authorKaid
     key
-    newUrlPath
     originProgram {
-      deleted
       translatedTitle
       url
       __typename
@@ -18327,7 +18422,6 @@ fragment ActivitySessionSkillLevels on SkillLevelChange {
       code
       configVersion
       created
-      editorType
       folds
       __typename
     }
@@ -18335,8 +18429,6 @@ fragment ActivitySessionSkillLevels on SkillLevelChange {
     sumVotesIncremented
     title
     parentCurationNode {
-      id
-      slug
       relativeUrl
       slug
       translatedTitle
@@ -18609,26 +18701,40 @@ fragment AIGuideActivityRevision on AIGuideActivityRevision {
     __typename
   }
 }`,
-  assignmentData: `query assignmentData($assignmentID: String!) {
-  user {
-    id
-    assignment(id: $assignmentID) {
+  assignmentData: `query assignmentData($kaid: String!, $assignmentID: ID!) {
+  studentAssignmentsByIDs(kaid: $kaid, ids: [$assignmentID]) {
+    assignment {
       id
-      instructions
-      title
-      itemCompletionStates {
-        studentKaid
-        completedOn
-        activitySubmissions {
-          threadID
-          __typename
-        }
-        __typename
-      }
       classroom {
         id
         cacheId
         name
+        __typename
+      }
+      ... on ContentPlatformAssignment {
+        entityData {
+          title
+          instructions
+          content {
+            id
+            __typename
+          }
+          __typename
+        }
+        __typename
+      }
+      __typename
+    }
+    studentRow {
+      completedDate
+      ... on ContentAssignmentStudentData {
+        featureStudentData {
+          activitySubmissions {
+            threadID
+            __typename
+          }
+          __typename
+        }
         __typename
       }
       __typename
@@ -19015,7 +19121,7 @@ fragment AIGuideActivityRevision on AIGuideActivityRevision {
         kaid
         userDistrictInfos {
           id
-          displayNameForTeacher
+          displayName
           __typename
         }
         __typename
@@ -19049,7 +19155,7 @@ fragment AIGuideActivityRevision on AIGuideActivityRevision {
         kaid
         userDistrictInfos {
           id
-          displayNameForTeacher
+          displayName
           __typename
         }
         __typename
@@ -19091,10 +19197,8 @@ fragment AIGuideActivityRevision on AIGuideActivityRevision {
         flaggedChats
         avgFlaggedChatsPerUsersWithUsage
         avgFlaggedChatsPerPossibleUsers
-        messages
         avgMessagesPerChat
         avgChatsPerUsersWithUsage
-        avgMessagesPerPossibleUsers
         __typename
       }
       __typename
@@ -19214,10 +19318,10 @@ fragment AIGuideActivityRevision on AIGuideActivityRevision {
     __typename
   }
 }`,
-  getContentSearchResults: `query getContentSearchResults($query: String!, $allowedTopicAncestors: [String], $contentKinds: [String], $numResults: Int) {
+  getContentSearchResults: `query getContentSearchResults($query: String!, $allowedCurationNodeAncestorSlugs: [String], $contentKinds: [String], $numResults: Int, $kaRegion: String!) {
   searchPage(
     query: $query
-    allowedTopicAncestors: $allowedTopicAncestors
+    allowedCurationNodeAncestorSlugs: $allowedCurationNodeAncestorSlugs
     contentKinds: $contentKinds
     numResults: $numResults
   ) {
@@ -19229,13 +19333,13 @@ fragment AIGuideActivityRevision on AIGuideActivityRevision {
         translatedTitle
         contentDescriptor
         translatedDescription
-        mappedStandards {
+        mappedStandards(region: $kaRegion) {
           id
           setId
           standardId
           __typename
         }
-        parentTopic {
+        parentCurationNode {
           id
           translatedTitle
           contentKind
@@ -19667,7 +19771,7 @@ fragment AIGuideActivityRevision on AIGuideActivityRevision {
       kaid
       userDistrictInfos {
         id
-        displayNameForTeacher
+        displayName
         __typename
       }
       __typename
@@ -19690,7 +19794,7 @@ fragment AIGuideActivityRevision on AIGuideActivityRevision {
       kaid
       userDistrictInfos {
         id
-        displayNameForTeacher
+        displayName
         __typename
       }
       __typename
@@ -20393,10 +20497,7 @@ fragment UserFields on User {
       flaggedChats
       avgFlaggedChatsPerUsersWithUsage
       avgFlaggedChatsPerPossibleUsers
-      messages
       avgMessagesPerChat
-      avgMessagesPerUserWithUsage
-      avgMessagesPerPossibleUsers
       __typename
     }
     byStudent {
@@ -20408,7 +20509,6 @@ fragment UserFields on User {
       }
       chats
       flaggedChats
-      messages
       avgMessagesPerChat
       activities
       __typename
@@ -20563,7 +20663,7 @@ fragment UserFields on User {
   SkillsToProficient_CourseProficiency: `query SkillsToProficient_CourseProficiency($courseId: String!) {
   user {
     id
-    courseProgress(topicId: $courseId) {
+    courseProgress(courseId: $courseId) {
       proficiencyLevel
       masteryMap {
         progressKey
@@ -20717,7 +20817,7 @@ fragment UserFields on User {
           draft {
             id
             feedbackList {
-              id
+              feedbackID
               isResolved
               isPositive
               __typename
@@ -20837,14 +20937,12 @@ fragment ExerciseContentFields on LearnableContent {
     ) {
       assignments {
         id
-        dueDate
         __typename
       }
       __typename
     }
     masteryAssignments(classroomDescriptor: $classDescriptor, isPast: false) {
       id
-      dueDate
       __typename
     }
     __typename
@@ -21320,18 +21418,10 @@ fragment ExerciseContentFields on LearnableContent {
     __typename
   }
 }`,
-  getAIInsightsForThread: `query getAIInsightsForThread($assignmentId: String!, $threadId: String!) {
-  user {
-    id
-    assignmentByThisUser(id: $assignmentId) {
-      id
-      aiInsights(threadId: $threadId) {
-        summary
-        onTopic
-        __typename
-      }
-      __typename
-    }
+  getAIInsightsForThread: `query getAIInsightsForThread($threadId: String!) {
+  aiGuideThreadAiInsights(threadId: $threadId) {
+    summary
+    onTopic
     __typename
   }
 }`,
@@ -21460,7 +21550,7 @@ fragment ExerciseContentFields on LearnableContent {
       standardId
       __typename
     }
-    lesson: parentTopic {
+    lesson: parentCurationNode {
       id
       translatedTitle
       unit: parent {
@@ -21554,6 +21644,7 @@ fragment ExerciseContentFields on LearnableContent {
     id
     configName
     contentID
+    reportingLabelID
     teacherToolData {
       description
       title
@@ -21716,11 +21807,9 @@ fragment ExerciseContentFields on LearnableContent {
     hasClasses
     isKmapStudent
     isK4dStudent
-    hasAccessToAIGuideDistrictClassroomTeacher
     classrooms {
       id
       cacheId
-      isK4dClassroom
       __typename
     }
     coachedChildAssignmentsClassrooms {
@@ -22658,10 +22747,22 @@ fragment assignmentFields on Assignment {
     __typename
   }
   title
-  domainId
-  courseId
-  unitId
-  lessonId
+  domain {
+    id
+    __typename
+  }
+  course {
+    id
+    __typename
+  }
+  unit {
+    id
+    __typename
+  }
+  lesson {
+    id
+    __typename
+  }
   __typename
 }
 
@@ -22991,6 +23092,7 @@ fragment contentFieldsForContents on LearnableContent {
         translatedTitle
         __typename
       }
+      productFeature
       info {
         minutes
         workedOn
@@ -23614,7 +23716,7 @@ fragment assessmentItemFields on AssessmentItem {
   }
 }`,
   khanmigoToolsLocalesForTeacherToolsBanner: `query khanmigoToolsLocalesForTeacherToolsBanner {
-  localesForLanguagePicker(includeEnglish: false, includeFake: false) {
+  localesForLanguagePicker {
     id
     localName
     kaLocale
@@ -24043,14 +24145,11 @@ fragment LearnableContentBasic on LearnableContent {
   khanmigoToolsGetBlooketQuestionSet: `query khanmigoToolsGetBlooketQuestionSet($threadId: String!) {
   blooketQuestionSet(threadId: $threadId) {
     id
-    ownerKaid
     threadId
     title
     description
     questions {
       text
-      timeLimit
-      randomizeAnswers
       answers {
         text
         isCorrect
@@ -24472,7 +24571,7 @@ fragment CourseUnit on Unit {
   classroomByDescriptorV2(descriptor: $descriptor) {
     id
     cacheId
-    topics {
+    courses {
       id
       key
       translatedTitle
@@ -24527,7 +24626,7 @@ fragment CourseUnit on Unit {
       kaid
       userDistrictInfos {
         id
-        displayNameForTeacher
+        displayName
         __typename
       }
       __typename
@@ -25219,6 +25318,11 @@ fragment skillLevelChangeFields on SkillLevelChange {
   classroomByDescriptorV2(descriptor: $classroomDescriptor) {
     id
     cacheId
+    courses {
+      id
+      domainSlug
+      __typename
+    }
     classroomDistrictInfo {
       id
       shouldShowAutoAssignedUMGModal
@@ -25281,8 +25385,12 @@ fragment skillLevelChangeFields on SkillLevelChange {
     __typename
   }
 }`,
-  StandardRegionPresentationsQuery: `query StandardRegionPresentationsQuery($countrySlug: String!, $regionSlug: String!, $countryAndRegionSlug: String!, $isDiscoverable: Boolean) {
-  standardRegions(isDiscoverable: $isDiscoverable, slug: $countryAndRegionSlug) {
+  StandardRegionPresentationsQuery: `query StandardRegionPresentationsQuery($countrySlug: String!, $regionSlug: String!, $countryAndRegionSlug: String!, $isDiscoverable: Boolean, $kaLocale: KALocale!) {
+  standardRegions(
+    isDiscoverable: $isDiscoverable
+    kaLocale: $kaLocale
+    slug: $countryAndRegionSlug
+  ) {
     error {
       code
       debugMessage
@@ -25345,7 +25453,7 @@ fragment skillLevelChangeFields on SkillLevelChange {
   schoolPickerAdminPackageManagedCountries: `query schoolPickerAdminPackageManagedCountries {
   user {
     id
-    eduOrgCountriesManagesImportsFor {
+    eduOrgCountriesCanImportDatasetsFor {
       countryCode
       name
       __typename
@@ -25668,6 +25776,7 @@ fragment skillLevelChangeFields on SkillLevelChange {
     noColorInVideos
     showCaptions
     playbackRate
+    prefersAudioDescriptions
     __typename
   }
 }`,
@@ -25692,10 +25801,10 @@ fragment skillLevelChangeFields on SkillLevelChange {
     __typename
   }
 }`,
-  getMappedStandardsForContent: `query getMappedStandardsForContent($contentDescriptor: String!, $locale: String, $region: String) {
+  getMappedStandardsForContent: `query getMappedStandardsForContent($contentDescriptor: String!, $kaLocale: String, $region: String!) {
   standards: standardMappingsForContent(
     contentDescriptor: $contentDescriptor
-    locale: $locale
+    kaLocale: $kaLocale
     region: $region
   ) {
     setId
@@ -25883,6 +25992,8 @@ fragment skillLevelChangeFields on SkillLevelChange {
     orgName
     stateCode
     postalCode
+    city
+    street
     identifiesAsMicroschool
     __typename
   }
@@ -26138,7 +26249,7 @@ fragment skillLevelChangeFields on SkillLevelChange {
   }
 }`,
   GetDomains: `query GetDomains($region: String!) {
-  domains: learnMenuTopics(region: $region) {
+  domains: coursesMenu(region: $region) {
     translatedTitle
     courses: children {
       courseId
@@ -26166,6 +26277,7 @@ fragment skillLevelChangeFields on SkillLevelChange {
   GetAssignmentRedirectData: `query GetAssignmentRedirectData($assignmentId: String!) {
   user {
     id
+    canAccessKaclBasedOnUserRequest
     assignment(id: $assignmentId) {
       id
       classroom {
@@ -26173,6 +26285,7 @@ fragment skillLevelChangeFields on SkillLevelChange {
         cacheId
         signupCode
         isKacPilotClassroom
+        behavesAsRegularClassroom
         descriptor
         __typename
       }
@@ -26203,6 +26316,7 @@ fragment skillLevelChangeFields on SkillLevelChange {
       id
       unit {
         id
+        kaLocale
         relativeUrl
         __typename
       }
@@ -26211,6 +26325,7 @@ fragment skillLevelChangeFields on SkillLevelChange {
         cacheId
         signupCode
         isKacPilotClassroom
+        behavesAsRegularClassroom
         descriptor
         __typename
       }
@@ -26656,6 +26771,7 @@ fragment KA_assessmentItemFields on AssessmentItem {
   getVisualOutput(id: $visualOutputId) {
     visualOutput {
       id
+      type
       content
       __typename
     }
@@ -26713,7 +26829,7 @@ fragment KA_assessmentItemFields on AssessmentItem {
   ContentRouteCourseData: `query ContentRouteCourseData($path: String!, $countryCode: String!) {
   content {
     metadata {
-      commitSha
+      publishedContentVersion
       __typename
     }
     __typename
@@ -26859,7 +26975,7 @@ fragment CourseData on Course {
     contentKind
     slug
     contentDescriptor
-    parentTopic {
+    parentCurationNode {
       id
       parent {
         id
@@ -26882,7 +26998,7 @@ fragment CourseData on Course {
     contentKind
     slug
     contentDescriptor
-    parentTopic {
+    parentCurationNode {
       id
       parent {
         id
@@ -26908,7 +27024,7 @@ fragment LearnableContentMetadata on LearnableContent {
   canonicalUrl: defaultUrlPath
   contentDescriptor
   contentKind
-  parentTopic {
+  parentCurationNode {
     id
     parent {
       id
@@ -26986,6 +27102,10 @@ fragment UnitData on Unit {
   relativeUrl
   slug
   isListedForLearners
+  learnableContentSummary {
+    countExercises
+    __typename
+  }
   translatedCustomTitleTag
   translatedDescription
   translatedTitle
@@ -27230,7 +27350,7 @@ fragment LearnableContentMetadata on LearnableContent {
   canonicalUrl: defaultUrlPath
   contentDescriptor
   contentKind
-  parentTopic {
+  parentCurationNode {
     id
     parent {
       id
@@ -27292,7 +27412,6 @@ fragment LessonData on Lesson {
   user {
     id
     birthMonthYear
-    tosForFormalTeacherStatus
     canAccessKaclBasedOnUserRequest
     __typename
   }
@@ -27357,12 +27476,14 @@ fragment LessonData on Lesson {
     __typename
   }
 }`,
-  certificateCourseMastery: `query certificateCourseMastery($topicId: String!) {
+  certificateCourseMastery: `query certificateCourseMastery($courseId: String!) {
   user {
     id
-    courseProgress(topicId: $topicId) {
+    courseProgress(courseId: $courseId) {
       currentMasteryV2 {
         percentage
+        skillsProficient
+        skillsTotal
         __typename
       }
       __typename
@@ -27391,7 +27512,7 @@ fragment LessonData on Lesson {
         cacheId
         signupCode
         isKacPilotClassroom
-        isChildAssignmentsClassroom
+        behavesAsRegularClassroom
         __typename
       }
       __typename
@@ -27405,11 +27526,12 @@ fragment LessonData on Lesson {
     nickname
     username
     age
-    studentLists: coachedClassrooms {
+    coachedClassrooms {
       id
       cacheId
       key
       name
+      signupCode
       __typename
     }
     students: coachees {
@@ -27441,6 +27563,530 @@ fragment LessonData on Lesson {
       total
       __typename
     }
+    __typename
+  }
+}`,
+  ClassCodeByClassroomDescriptorQuery: `query ClassCodeByClassroomDescriptorQuery($classroomDescriptor: String!) {
+  classroom: classroomByDescriptorV2(descriptor: $classroomDescriptor) {
+    id
+    cacheId
+    signupCode
+    __typename
+  }
+}`,
+  ClassCourseMasteryProgress: `query ClassCourseMasteryProgress($classDescriptor: String!, $courseId: String!, $teacherKaid: String!) {
+  topicById(id: $courseId) {
+    id
+    childCurationNodesV1 {
+      id
+      translatedTitle
+      __typename
+    }
+    __typename
+  }
+  classroom: classroomByDescriptorV2(descriptor: $classDescriptor) {
+    id
+    cacheId
+    students {
+      id
+      coachNickname(teacherKaid: $teacherKaid)
+      courseProgress(courseId: $courseId) {
+        currentMastery: currentMasteryV2 {
+          percentage
+          pointsEarned
+          pointsAvailable
+          skillsProficient
+          skillsTotal
+          __typename
+        }
+        unitProgresses {
+          curationNode {
+            id
+            __typename
+          }
+          currentMastery: currentMasteryV2 {
+            percentage
+            pointsEarned
+            pointsAvailable
+            skillsProficient
+            skillsTotal
+            __typename
+          }
+          __typename
+        }
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}`,
+  ClassroomHasAssignments: `query ClassroomHasAssignments($classDescriptor: String!) {
+  classroom: classroomByDescriptorV2(descriptor: $classDescriptor) {
+    id
+    cacheId
+    hasContentAssignments: hasAnyAssignments(filters: {assignmentTypes: [CONTENT]})
+    hasCourseMasteryGoals: hasCourseMasteryAssignments
+    __typename
+  }
+}`,
+  ClassroomsQuery: `query ClassroomsQuery {
+  coach: user {
+    id
+    classrooms: coachedClassrooms {
+      id
+      cacheId
+      descriptor
+      name
+      signupCode
+      courses {
+        id
+        slug
+        translatedStandaloneTitle
+        __typename
+      }
+      isK4dClassroom
+      isChildAssignmentsClassroom
+      __typename
+    }
+    __typename
+  }
+}`,
+  CourseMasteryAssignmentsByDescriptorQuery: `query CourseMasteryAssignmentsByDescriptorQuery($classDescriptor: String!) {
+  classroom: classroomByDescriptorV2(descriptor: $classDescriptor) {
+    id
+    cacheId
+    assignments: courseMasteryAssignments(filter: NO_KMAP) {
+      id
+      dueDate
+      assignedDate
+      subject: course {
+        id
+        courseMasteryEnabled
+        title: translatedTitle
+        __typename
+      }
+      activeStudentData: activeStudentDataV2 {
+        kaid
+        __typename
+      }
+      __typename
+    }
+    studentKaidsAndNicknames {
+      kaid
+      coachNickname
+      __typename
+    }
+    __typename
+  }
+}`,
+  GetClassroomsWithStudent: `query GetClassroomsWithStudent($childKaid: String!) {
+  user {
+    id
+    canAccessKaclBasedOnUserRequest
+    __typename
+  }
+  classroomsWithStudent(kaid: $childKaid) {
+    id
+    cacheId
+    signupCode
+    classroomDistrictInfo {
+      id
+      __typename
+    }
+    __typename
+  }
+}`,
+  GetCourseQuestionsQuery: `query GetCourseQuestionsQuery($courseId: String!, $cursor: String, $limit: Int, $feedbackType: FeedbackType, $forceInTutorial: Boolean, $minAnswers: Int, $maxAnswers: Int) {
+  courseQuestions(
+    courseID: $courseId
+    courseSlug: ""
+    cursor: $cursor
+    limit: $limit
+    feedbackType: $feedbackType
+    forceInTutorial: $forceInTutorial
+    minAnswers: $minAnswers
+    maxAnswers: $maxAnswers
+    answersLimit: 1
+  ) {
+    feedback {
+      isLocked
+      isPinned
+      replyCount
+      appearsAsDeleted
+      author {
+        id
+        kaid
+        nickname
+        avatar {
+          name
+          imageSrc
+          __typename
+        }
+        __typename
+      }
+      content
+      date
+      definitelyNotSpam
+      deleted
+      downVoted
+      expandKey
+      feedbackType
+      flaggedBy
+      flaggedByUser
+      flags
+      focusUrl
+      focus {
+        kind
+        id
+        translatedTitle
+        relativeUrl
+        __typename
+      }
+      fromVideoAuthor
+      key
+      lowQualityScore
+      notifyOnAnswer
+      qualityKind
+      replyCount
+      replyExpandKeys
+      showLowQualityNotice
+      sumVotesIncremented
+      upVoted
+      ... on QuestionFeedback {
+        answers {
+          isLocked
+          isPinned
+          replyCount
+          appearsAsDeleted
+          author {
+            id
+            kaid
+            nickname
+            avatar {
+              name
+              imageSrc
+              __typename
+            }
+            __typename
+          }
+          content
+          date
+          definitelyNotSpam
+          deleted
+          downVoted
+          expandKey
+          feedbackType
+          flaggedBy
+          flags
+          focusUrl
+          focus {
+            kind
+            id
+            translatedTitle
+            relativeUrl
+            __typename
+          }
+          fromVideoAuthor
+          key
+          lowQualityScore
+          notifyOnAnswer
+          qualityKind
+          replyCount
+          replyExpandKeys
+          showLowQualityNotice
+          sumVotesIncremented
+          upVoted
+          __typename
+        }
+        isOld
+        answerCount
+        __typename
+      }
+      ... on AnswerFeedback {
+        question {
+          isLocked
+          isPinned
+          replyCount
+          appearsAsDeleted
+          author {
+            id
+            kaid
+            nickname
+            avatar {
+              name
+              imageSrc
+              __typename
+            }
+            __typename
+          }
+          content
+          date
+          definitelyNotSpam
+          deleted
+          downVoted
+          expandKey
+          feedbackType
+          flaggedBy
+          flags
+          focusUrl
+          focus {
+            kind
+            id
+            translatedTitle
+            relativeUrl
+            __typename
+          }
+          fromVideoAuthor
+          key
+          lowQualityScore
+          notifyOnAnswer
+          qualityKind
+          replyCount
+          replyExpandKeys
+          showLowQualityNotice
+          sumVotesIncremented
+          upVoted
+          __typename
+        }
+        __typename
+      }
+      __typename
+    }
+    domainId
+    cursor
+    complete
+    length
+    topic {
+      id
+      slug
+      translatedTitle
+      relativeUrl
+      description
+      title
+      creationDate
+      kind
+      translatedDescription
+      __typename
+    }
+    __typename
+  }
+}`,
+  GetPendingOrgTaxExemptionStatus: `query GetPendingOrgTaxExemptionStatus($creatorKaid: String!) {
+  kadssPendingOrgTaxExemptionStatus(creatorKaid: $creatorKaid)
+}`,
+  IsChildAssignmentsClassroomQuery: `query IsChildAssignmentsClassroomQuery($classroomDescriptor: String!) {
+  classroom: classroomByDescriptorV2(descriptor: $classroomDescriptor) {
+    id
+    cacheId
+    isChildAssignmentsClassroom
+    __typename
+  }
+}`,
+  KAVideoPlayer_GetKALocaleNames: `query KAVideoPlayer_GetKALocaleNames {
+  locales(includeEnglish: true) {
+    id
+    localName
+    __typename
+  }
+}`,
+  KmapCoursesQuery: `query KmapCoursesQuery {
+  kmapCourses {
+    id
+    key
+    title
+    domainSlug
+    slug
+    iconPath
+    masteryEnabled
+    courseMasteryEnabled
+    isHighSchoolCourse
+    learnableContentSummary {
+      countExercises
+      __typename
+    }
+    band
+    bandGradeName
+    bandKey
+    strand
+    strandKey
+    mapGrowthTest {
+      key
+      __typename
+    }
+    __typename
+  }
+}`,
+  Lib_UserIsUnderAge: `query Lib_UserIsUnderAge($kaid: String!) {
+  user(kaid: $kaid) {
+    id
+    isChild
+    __typename
+  }
+}`,
+  StudentCourseMasteryGoals: `query StudentCourseMasteryGoals {
+  user {
+    id
+    goals: courseMasteryAssignments {
+      id
+      course {
+        id
+        slug
+        domainSlug
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}`,
+  assignmentStudentReportQuery: `query assignmentStudentReportQuery($classroomDescriptor: String!, $assignmentId: ID!, $teacherKaid: String) {
+  classroomAssignmentsByIDs(
+    classroomDescriptor: $classroomDescriptor
+    ids: [$assignmentId]
+  ) {
+    studentRows {
+      kaid
+      completedDate
+      ... on ContentAssignmentStudentData {
+        user {
+          id
+          coachNickname(teacherKaid: $teacherKaid)
+          profileRoot
+          __typename
+        }
+        bestScore {
+          numCorrect
+          numAttempted
+          __typename
+        }
+        bestScoreSkills {
+          numLeveledUp
+          numLeveledDown
+          levelChanges {
+            id
+            after
+            changeDirection
+            exercise {
+              id
+              translatedTitle
+              __typename
+            }
+            __typename
+          }
+          __typename
+        }
+        featureStudentData {
+          exerciseAttempts {
+            id
+            isCompleted
+            isRestarted
+            numAttempted
+            numCorrect
+            lastAttemptDate
+            __typename
+          }
+          activitySubmissions {
+            threadID
+            thread {
+              id
+              interactions {
+                id
+                question
+                __typename
+              }
+              __typename
+            }
+            __typename
+          }
+          __typename
+        }
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}`,
+  getDonationBannerAsks: `query getDonationBannerAsks($surface: DonationSurface!) {
+  activeDonationAsks(surface: $surface) {
+    id
+    copy
+    graphic
+    headline
+    defaultDonationFrequency
+    oneTimeDonationAmounts
+    recurringDonationAmounts
+    classyCampaignId
+    donateURL
+    __typename
+  }
+}`,
+  getLoginSessions: `query getLoginSessions {
+  user {
+    id
+    loginSessionsAndMore {
+      sessions {
+        hashedID
+        browser
+        platform
+        isCurrentSession
+        lastUpdatedAt
+        __typename
+      }
+      maybeMore
+      __typename
+    }
+    __typename
+  }
+}`,
+  getStandardsDataForKaLocaleRegionAndDomain: `query getStandardsDataForKaLocaleRegionAndDomain($kaLocale: String, $region: String!, $domain: String) {
+  allSetsOfStandards(kaLocale: $kaLocale, region: $region, domain: $domain) {
+    id
+    isDiscoverable
+    name
+    shortName
+    standards {
+      id
+      standardId
+      description
+      children
+      relativeUrl
+      __typename
+    }
+    __typename
+  }
+}`,
+  CanEditCourse: `query CanEditCourse($courseId: String!) {
+  isCourseEditableByCurrentUser(courseId: $courseId)
+}`,
+  coursesMenuQuery: `query coursesMenuQuery($region: String) {
+  coursesMenu(region: $region) {
+    domainId
+    slug
+    translatedTitle
+    href
+    isNew
+    icon
+    children {
+      courseId
+      slug
+      translatedTitle
+      href
+      isNew
+      loggedOutHref
+      nonContentLink
+      __typename
+    }
+    __typename
+  }
+}`,
+  familiesAccessBasedOnUserRequest: `query familiesAccessBasedOnUserRequest($devBypassFamiliesRolloutFlag: Boolean) {
+  user {
+    id
+    canAccessKAFamiliesBasedOnUserRequest(
+      devBypassFamiliesRolloutFlag: $devBypassFamiliesRolloutFlag
+    )
     __typename
   }
 }`,

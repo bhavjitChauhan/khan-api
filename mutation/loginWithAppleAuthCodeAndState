@@ -1,9 +1,10 @@
-mutation loginWithAppleAuthCodeAndState($authCode: String!, $state: String!, $userData: AppleUserData, $role: UserRole, $flowType: OAuthFlowType) {
+mutation loginWithAppleAuthCodeAndState($authCode: String!, $state: String!, $userData: AppleUserData, $role: UserRole, $birthdate: Date, $flowType: OAuthFlowType) {
   loginWithAppleAuthCodeAndState(
     authCode: $authCode
     state: $state
     userData: $userData
     role: $role
+    birthdate: $birthdate
     flowType: $flowType
   ) {
     error {

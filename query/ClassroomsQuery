@@ -1,0 +1,22 @@
+query ClassroomsQuery {
+  coach: user {
+    id
+    classrooms: coachedClassrooms {
+      id
+      cacheId
+      descriptor
+      name
+      signupCode
+      courses {
+        id
+        slug
+        translatedStandaloneTitle
+        __typename
+      }
+      isK4dClassroom
+      isChildAssignmentsClassroom
+      __typename
+    }
+    __typename
+  }
+}

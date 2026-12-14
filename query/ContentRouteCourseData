@@ -1,7 +1,7 @@
 query ContentRouteCourseData($path: String!, $countryCode: String!) {
   content {
     metadata {
-      commitSha
+      publishedContentVersion
       __typename
     }
     __typename
@@ -147,7 +147,7 @@ fragment CourseData on Course {
     contentKind
     slug
     contentDescriptor
-    parentTopic {
+    parentCurationNode {
       id
       parent {
         id
@@ -170,7 +170,7 @@ fragment CourseData on Course {
     contentKind
     slug
     contentDescriptor
-    parentTopic {
+    parentCurationNode {
       id
       parent {
         id
@@ -196,7 +196,7 @@ fragment LearnableContentMetadata on LearnableContent {
   canonicalUrl: defaultUrlPath
   contentDescriptor
   contentKind
-  parentTopic {
+  parentCurationNode {
     id
     parent {
       id
@@ -274,6 +274,10 @@ fragment UnitData on Unit {
   relativeUrl
   slug
   isListedForLearners
+  learnableContentSummary {
+    countExercises
+    __typename
+  }
   translatedCustomTitleTag
   translatedDescription
   translatedTitle

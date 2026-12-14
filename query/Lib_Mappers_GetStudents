@@ -4,11 +4,12 @@ query Lib_Mappers_GetStudents {
     nickname
     username
     age
-    studentLists: coachedClassrooms {
+    coachedClassrooms {
       id
       cacheId
       key
       name
+      signupCode
       __typename
     }
     students: coachees {

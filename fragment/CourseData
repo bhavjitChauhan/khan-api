@@ -81,7 +81,7 @@ fragment CourseData on Course {
     contentKind
     slug
     contentDescriptor
-    parentTopic {
+    parentCurationNode {
       id
       parent {
         id
@@ -104,7 +104,7 @@ fragment CourseData on Course {
     contentKind
     slug
     contentDescriptor
-    parentTopic {
+    parentCurationNode {
       id
       parent {
         id

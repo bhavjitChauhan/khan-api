@@ -1,8 +1,8 @@
-query getEotMCCardDetails($taskId: String!, $topicId: String!) {
+query getEotMCCardDetails($taskId: String!, $curationNodeId: String!) {
   user {
     id
     exerciseData {
-      masteryChallengeAttempt(taskId: $taskId, topicId: $topicId) {
+      masteryChallengeAttempt(taskId: $taskId, courseId: $curationNodeId) {
         id
         numAttempted
         numCorrect

@@ -19,21 +19,27 @@ query getEmailSettingsByToken($token: String!) {
 fragment EmailSubscriptionFields on EmailSubscriptions {
   allEmailSubscription {
     checked
-    key
+    token
     __typename
   }
   answerNotificationEmailSubscription {
     checked
-    key
+    token
     __typename
   }
   newAssignmentNotificationEmailSubscription {
     checked
-    key
+    token
     __typename
   }
   parentReportEmailSubscriptions {
-    key
+    token
+    description
+    checked
+    __typename
+  }
+  districtAdminReportEmailSubscriptions {
+    token
     description
     checked
     __typename

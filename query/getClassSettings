@@ -40,13 +40,13 @@ query getClassSettings($classDescriptor: String!) {
       rosterSource
       founderDistrictInfo: teacherUserDistrictInfo {
         id
-        displayNameForTeacher
+        displayName
         kaid
         __typename
       }
-      teacherUserDistrictInfoIDs {
+      teacherUserDistrictInfos {
         id
-        displayNameForTeacher
+        displayName
         kaid
         __typename
       }
@@ -101,7 +101,7 @@ query getClassSettings($classDescriptor: String!) {
       id
       __typename
     }
-    topics {
+    courses {
       id
       key
       slug

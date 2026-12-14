@@ -7,7 +7,7 @@ query getCoachedClassrooms {
       name
       descriptor
       students: studentKaidsAndNicknames {
-        id
+        kaid
         nickname: coachNickname
         __typename
       }

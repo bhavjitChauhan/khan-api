@@ -9,7 +9,7 @@ query getTeacherCampaignProgressForBanner {
       campaign {
         id
         live
-        eligibleLocale
+        eligibleKaLocale
         eligibleCountryCodes
         campaignName
         promoSite

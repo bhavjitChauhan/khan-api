@@ -29,6 +29,13 @@ mutation RestartTask($key: String!) {
         }
         __typename
       }
+      ... on SubjectChallengeTask {
+        taskAttemptHistory {
+          itemId
+          __typename
+        }
+        __typename
+      }
       __typename
     }
     __typename

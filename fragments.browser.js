@@ -123,7 +123,17 @@ fragments = {
       draft {
         id
         feedbackList {
-          id
+          feedbackID
+          isPositive
+          isResolved
+          __typename
+        }
+        __typename
+      }
+      feedbackRounds {
+        id
+        feedbackList {
+          feedbackID
           isPositive
           isResolved
           __typename
@@ -157,7 +167,7 @@ fragments = {
     }
     __typename
   }
-  studentList {
+  classroom {
     id
     cacheId
     name
@@ -176,7 +186,7 @@ fragments = {
     contentKind
     slug
     translatedTitle
-    parentTopic {
+    parentCurationNode {
       id
       parent {
         id
@@ -202,8 +212,14 @@ fragments = {
     }
     __typename
   }
-  courseId
-  domainId
+  course {
+    id
+    __typename
+  }
+  domain {
+    id
+    __typename
+  }
   dueDate
   exerciseConfig {
     itemPickerStrategy
@@ -233,14 +249,12 @@ fragments = {
     }
     __typename
   }
-  lessonId
   unit {
     id
     masteryEnabled
     translatedTitle
     __typename
   }
-  unitId
   __typename
 }`,
   AssignmentInfoFragment: `fragment AssignmentInfoFragment on Assignment {
@@ -251,12 +265,13 @@ fragments = {
     kind
     __typename
   }
-  studentList {
+  classroom {
     id
     cacheId
     name
     isK4dClassroom
     isChildAssignmentsClassroom
+    behavesAsRegularClassroom
     signupCode
     __typename
   }
@@ -327,11 +342,11 @@ fragments = {
   youtubeId
   __typename
 }`,
-  Classroom: `fragment Classroom on StudentList {
+  Classroom: `fragment Classroom on Classroom {
   cacheId
   coachKaid
   descriptor
-  hasAssignments
+  hasContentAssignments: hasAnyAssignments(filters: {assignmentTypes: [CONTENT]})
   id
   name
   signupCode
@@ -385,15 +400,15 @@ fragment InvitationsField on Invitation {
 }`,
   CommonUserInfoFragment: `fragment CommonUserInfoFragment on User {
   id
-  curationItemProgress(topicId: $topicId) {
+  curationNodeProgress(curationNodeId: $topicId) {
     masteryEnabled
-    subjectMasteryEnabled
+    courseMasteryEnabled
     masteryMap {
       progressKey
       status
       __typename
     }
-    currentMastery {
+    currentMastery: currentMasteryV2 {
       percentage
       pointsEarned
       pointsAvailable
@@ -506,7 +521,7 @@ fragment InvitationsField on Invitation {
     contentKind
     slug
     contentDescriptor
-    parentTopic {
+    parentCurationNode {
       id
       parent {
         id
@@ -529,7 +544,7 @@ fragment InvitationsField on Invitation {
     contentKind
     slug
     contentDescriptor
-    parentTopic {
+    parentCurationNode {
       id
       parent {
         id
@@ -584,8 +599,8 @@ fragment InvitationsField on Invitation {
   }
   __typename
 }`,
-  CourseProgress: `fragment CourseProgress on SubjectProgress {
-  topic {
+  CourseProgress: `fragment CourseProgress on CourseProgress {
+  curationNode {
     domainSlug
     iconPath
     id
@@ -596,17 +611,19 @@ fragment InvitationsField on Invitation {
   }
   unitProgresses {
     lastWorkedOn
-    currentMastery {
+    currentMastery: currentMasteryV2 {
       percentage
+      skillsProficient
+      skillsTotal
       __typename
     }
-    topic {
+    curationNode {
       id
       iconPath
       title: translatedTitle
       relativeUrl
       masteryEnabled
-      subjectMasteryEnabled
+      courseMasteryEnabled
       __typename
     }
     __typename
@@ -775,21 +792,27 @@ fragment InvitationsField on Invitation {
   EmailSubscriptionFields: `fragment EmailSubscriptionFields on EmailSubscriptions {
   allEmailSubscription {
     checked
-    key
+    token
     __typename
   }
   answerNotificationEmailSubscription {
     checked
-    key
+    token
     __typename
   }
   newAssignmentNotificationEmailSubscription {
     checked
-    key
+    token
     __typename
   }
   parentReportEmailSubscriptions {
-    key
+    token
+    description
+    checked
+    __typename
+  }
+  districtAdminReportEmailSubscriptions {
+    token
     description
     checked
     __typename
@@ -1628,7 +1651,7 @@ fragment InvitationsField on Invitation {
   canonicalUrl: defaultUrlPath
   contentDescriptor
   contentKind
-  parentTopic {
+  parentCurationNode {
     id
     parent {
       id
@@ -1967,6 +1990,10 @@ fragment InvitationsField on Invitation {
   relativeUrl
   slug
   isListedForLearners
+  learnableContentSummary {
+    countExercises
+    __typename
+  }
   translatedCustomTitleTag
   translatedDescription
   translatedTitle
@@ -2267,6 +2294,15 @@ fragment InvitationsField on Invitation {
   worksInMobileApp
   worksOnSmallLayouts
   isAssignable
+  contentId
+  topicPaths {
+    path {
+      id
+      slug
+      __typename
+    }
+    __typename
+  }
   __typename
 }
 
@@ -2539,6 +2575,7 @@ query ActivitiesList {
   isCompleted
   pointBounty
   pointsEarned
+  positionKey
   promotionCriteria {
     ...promotionCriteriaFields
     __typename
@@ -2571,10 +2608,22 @@ query ActivitiesList {
     __typename
   }
   title
-  domainId
-  courseId
-  unitId
-  lessonId
+  domain {
+    id
+    __typename
+  }
+  course {
+    id
+    __typename
+  }
+  unit {
+    id
+    __typename
+  }
+  lesson {
+    id
+    __typename
+  }
   __typename
 }`,
   contentFieldsForContents: `fragment contentFieldsForContents on LearnableContent {
@@ -2645,7 +2694,6 @@ query ActivitiesList {
   cardType
   done
   exerciseName
-  problemType
   __typename
 }`,
   problemTypeFields: `fragment problemTypeFields on ProblemType {
@@ -2969,12 +3017,13 @@ query ActivitiesList {
     kind
     __typename
   }
-  studentList {
+  classroom {
     id
     cacheId
     name
     isK4dClassroom
     isChildAssignmentsClassroom
+    behavesAsRegularClassroom
     signupCode
     __typename
   }

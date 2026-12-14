@@ -5,6 +5,10 @@ fragment UnitData on Unit {
   relativeUrl
   slug
   isListedForLearners
+  learnableContentSummary {
+    countExercises
+    __typename
+  }
   translatedCustomTitleTag
   translatedDescription
   translatedTitle

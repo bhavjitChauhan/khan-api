@@ -1,9 +1,11 @@
-query certificateCourseMastery($topicId: String!) {
+query certificateCourseMastery($courseId: String!) {
   user {
     id
-    courseProgress(topicId: $topicId) {
+    courseProgress(courseId: $courseId) {
       currentMasteryV2 {
         percentage
+        skillsProficient
+        skillsTotal
         __typename
       }
       __typename

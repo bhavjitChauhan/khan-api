@@ -1,7 +1,7 @@
 query getLearnStormDashboard($classDescriptor: String!) {
   coach: user {
     id
-    studentLists: coachedClassrooms {
+    classrooms: coachedClassrooms {
       id
       cacheId
       name

@@ -1,9 +1,10 @@
-mutation SetAccessibility($kaid: String!, $hideVisual: Boolean!, $prefersReducedMotion: Boolean!, $noColorInVideos: Boolean!, $soundOn: Boolean) {
+mutation SetAccessibility($kaid: String!, $hideVisual: Boolean!, $prefersReducedMotion: Boolean!, $noColorInVideos: Boolean!, $prefersAudioDescriptions: Boolean!, $soundOn: Boolean) {
   setSettings(
     kaid: $kaid
     hideVisual: $hideVisual
     prefersReducedMotion: $prefersReducedMotion
     noColorInVideos: $noColorInVideos
+    prefersAudioDescriptions: $prefersAudioDescriptions
     soundOn: $soundOn
   ) {
     user {
@@ -11,6 +12,7 @@ mutation SetAccessibility($kaid: String!, $hideVisual: Boolean!, $prefersReduced
       hideVisual
       prefersReducedMotion
       noColorInVideos
+      prefersAudioDescriptions
       soundOn
       __typename
     }

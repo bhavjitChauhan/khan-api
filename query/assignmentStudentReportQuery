@@ -1,0 +1,68 @@
+query assignmentStudentReportQuery($classroomDescriptor: String!, $assignmentId: ID!, $teacherKaid: String) {
+  classroomAssignmentsByIDs(
+    classroomDescriptor: $classroomDescriptor
+    ids: [$assignmentId]
+  ) {
+    studentRows {
+      kaid
+      completedDate
+      ... on ContentAssignmentStudentData {
+        user {
+          id
+          coachNickname(teacherKaid: $teacherKaid)
+          profileRoot
+          __typename
+        }
+        bestScore {
+          numCorrect
+          numAttempted
+          __typename
+        }
+        bestScoreSkills {
+          numLeveledUp
+          numLeveledDown
+          levelChanges {
+            id
+            after
+            changeDirection
+            exercise {
+              id
+              translatedTitle
+              __typename
+            }
+            __typename
+          }
+          __typename
+        }
+        featureStudentData {
+          exerciseAttempts {
+            id
+            isCompleted
+            isRestarted
+            numAttempted
+            numCorrect
+            lastAttemptDate
+            __typename
+          }
+          activitySubmissions {
+            threadID
+            thread {
+              id
+              interactions {
+                id
+                question
+                __typename
+              }
+              __typename
+            }
+            __typename
+          }
+          __typename
+        }
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}

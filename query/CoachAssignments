@@ -20,15 +20,28 @@ query CoachAssignments($classDescriptor: String!, $assignmentFilters: CoachAssig
         startDate
         dueDate
         contentDescriptors
-        domainId
-        courseId
-        unitId
-        lessonId
+        domain {
+          id
+          __typename
+        }
+        course {
+          id
+          __typename
+        }
+        unit {
+          id
+          __typename
+        }
+        lesson {
+          id
+          __typename
+        }
         contents {
           id
           title: translatedTitle
           kind
           defaultUrlPath
+          kaLocale
           topicPaths {
             path {
               id
@@ -40,7 +53,7 @@ query CoachAssignments($classDescriptor: String!, $assignmentFilters: CoachAssig
           }
           __typename
         }
-        studentList {
+        classroom {
           id
           cacheId
           descriptor

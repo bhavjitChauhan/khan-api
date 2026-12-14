@@ -60,6 +60,10 @@ query userSummaryQuery($kaid: String!) {
       votes
       __typename
     }
+    __typename
+  }
+  user(kaid: $kaid) {
+    id
     hellbanActions {
       date
       isHellban
@@ -68,10 +72,6 @@ query userSummaryQuery($kaid: String!) {
       urlsafeKey
       __typename
     }
-    __typename
-  }
-  user(kaid: $kaid) {
-    id
     notifications(notificationClass: MOD_NOTIFICATION) {
       notifications {
         date
@@ -108,10 +108,7 @@ fragment SharedFeedbackFields on Feedback {
   key
   lowQualityScore
   notifyOnAnswer
-  permalink
-  relativeUrl
   replyCount
-  restrictPosting
   showLowQualityNotice
   sumVotesIncremented
   upVoted

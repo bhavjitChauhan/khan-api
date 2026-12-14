@@ -1,0 +1,9 @@
+mutation invalidateAllSessions($kaid: String!) {
+  invalidateAllSessions(kaid: $kaid) {
+    error {
+      code
+      __typename
+    }
+    __typename
+  }
+}

@@ -7,15 +7,6 @@ mutation cleverDistrictsSignupV2Mutation($udiUuid: String!, $cleverId: String!) 
     user {
       id
       kaid
-      canAccessDistrictsHomepage
-      isTeacher
-      hasUnresolvedInvitations
-      preferredKaLocale {
-        id
-        kaLocale
-        status
-        __typename
-      }
       __typename
     }
     __typename

@@ -1,0 +1,9 @@
+mutation revokeLoginSession($hashedID: ID!) {
+  revokeLoginSession(hashedID: $hashedID) {
+    error {
+      code
+      __typename
+    }
+    __typename
+  }
+}

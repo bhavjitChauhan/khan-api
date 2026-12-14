@@ -1,14 +1,14 @@
 fragment CommonUserInfoFragment on User {
   id
-  curationItemProgress(topicId: $topicId) {
+  curationNodeProgress(curationNodeId: $topicId) {
     masteryEnabled
-    subjectMasteryEnabled
+    courseMasteryEnabled
     masteryMap {
       progressKey
       status
       __typename
     }
-    currentMastery {
+    currentMastery: currentMasteryV2 {
       percentage
       pointsEarned
       pointsAvailable

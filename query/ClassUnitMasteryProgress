@@ -1,5 +1,5 @@
-query ClassUnitMasteryProgress($classDescriptor: String!, $topicId: String!, $teacherKaid: String!) {
-  topicById(id: $topicId) {
+query ClassUnitMasteryProgress($classDescriptor: String!, $unitId: String!, $teacherKaid: String!) {
+  topicById(id: $unitId) {
     id
     translatedTitle
     __typename
@@ -10,15 +10,17 @@ query ClassUnitMasteryProgress($classDescriptor: String!, $topicId: String!, $te
     students {
       id
       coachNickname(teacherKaid: $teacherKaid)
-      unitProgress(topicId: $topicId) {
-        topic {
+      unitProgress(unitId: $unitId) {
+        curationNode {
           id
           __typename
         }
-        currentMastery {
+        currentMastery: currentMasteryV2 {
           percentage
           pointsEarned
           pointsAvailable
+          skillsProficient
+          skillsTotal
           __typename
         }
         __typename

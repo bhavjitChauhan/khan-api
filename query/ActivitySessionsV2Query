@@ -36,6 +36,7 @@ query ActivitySessionsV2Query($studentKaid: String!, $endDate: Date, $startDate:
               exercise {
                 id
                 translatedTitle
+                defaultUrlPath
                 __typename
               }
               __typename

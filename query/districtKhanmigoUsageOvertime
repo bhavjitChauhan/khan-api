@@ -14,10 +14,8 @@ query districtKhanmigoUsageOvertime($filter: KhanmigoDistrictFilters!) {
         flaggedChats
         avgFlaggedChatsPerUsersWithUsage
         avgFlaggedChatsPerPossibleUsers
-        messages
         avgMessagesPerChat
         avgChatsPerUsersWithUsage
-        avgMessagesPerPossibleUsers
         __typename
       }
       __typename

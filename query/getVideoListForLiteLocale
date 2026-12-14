@@ -1,5 +1,5 @@
 query getVideoListForLiteLocale($kaLocale: String!) {
-  videoListingForLocale(kaLocale: $kaLocale) {
+  videoListingForKaLocale(kaLocale: $kaLocale) {
     videos {
       id
       youtubeId

@@ -23,7 +23,7 @@ fragment AssignmentData on Assignment {
     contentKind
     slug
     translatedTitle
-    parentTopic {
+    parentCurationNode {
       id
       parent {
         id
@@ -49,8 +49,14 @@ fragment AssignmentData on Assignment {
     }
     __typename
   }
-  courseId
-  domainId
+  course {
+    id
+    __typename
+  }
+  domain {
+    id
+    __typename
+  }
   dueDate
   exerciseConfig {
     itemPickerStrategy
@@ -80,13 +86,11 @@ fragment AssignmentData on Assignment {
     }
     __typename
   }
-  lessonId
   unit {
     id
     masteryEnabled
     translatedTitle
     __typename
   }
-  unitId
   __typename
 }

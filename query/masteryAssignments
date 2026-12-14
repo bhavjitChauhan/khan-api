@@ -27,7 +27,6 @@ query masteryAssignments($classCode: String!) {
       __typename
     }
     students: studentKaidsAndNicknames {
-      id
       kaid
       coachNickname
       __typename

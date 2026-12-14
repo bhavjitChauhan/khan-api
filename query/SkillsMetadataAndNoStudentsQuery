@@ -1,4 +1,4 @@
-query SkillsMetadataAndNoStudentsQuery($selectedMasteryCourseIds: [String]!) {
+query SkillsMetadataAndNoStudentsQuery($selectedMasteryCourseIds: [String]!, $region: String!) {
   coursesByIds(ids: $selectedMasteryCourseIds) {
     id
     unitChildren {
@@ -10,7 +10,7 @@ query SkillsMetadataAndNoStudentsQuery($selectedMasteryCourseIds: [String]!) {
         translatedTitle
         translatedDescription
         defaultUrlPath
-        mappedStandards {
+        mappedStandards(region: $region) {
           id
           standardId
           __typename

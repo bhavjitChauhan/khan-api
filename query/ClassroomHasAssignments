@@ -1,0 +1,9 @@
+query ClassroomHasAssignments($classDescriptor: String!) {
+  classroom: classroomByDescriptorV2(descriptor: $classDescriptor) {
+    id
+    cacheId
+    hasContentAssignments: hasAnyAssignments(filters: {assignmentTypes: [CONTENT]})
+    hasCourseMasteryGoals: hasCourseMasteryAssignments
+    __typename
+  }
+}

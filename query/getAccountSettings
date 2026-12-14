@@ -31,7 +31,11 @@ query getAccountSettings($targetKaid: String) {
     nickname
     username
     birthdate
-    userLanguage
+    preferredKaLocale {
+      id
+      kaLocale
+      __typename
+    }
     region
     soundOn
     muteVideos
@@ -40,6 +44,7 @@ query getAccountSettings($targetKaid: String) {
     hideVisual
     prefersReducedMotion
     noColorInVideos
+    prefersAudioDescriptions
     colorSchemePreference
     pendingParentEmail
     profileRoot
@@ -75,12 +80,14 @@ query getAccountSettings($targetKaid: String) {
       id
       nickname
       username
+      isChild
       __typename
     }
     unmanagedChildren {
       id
       nickname
       username
+      isChild
       __typename
     }
     hasChildren

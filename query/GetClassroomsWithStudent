@@ -1,0 +1,17 @@
+query GetClassroomsWithStudent($childKaid: String!) {
+  user {
+    id
+    canAccessKaclBasedOnUserRequest
+    __typename
+  }
+  classroomsWithStudent(kaid: $childKaid) {
+    id
+    cacheId
+    signupCode
+    classroomDistrictInfo {
+      id
+      __typename
+    }
+    __typename
+  }
+}

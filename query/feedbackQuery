@@ -56,7 +56,6 @@ query feedbackQuery($topicId: String!, $focusKind: String!, $cursor: String, $li
       key
       lowQualityScore
       notifyOnAnswer
-      permalink
       qualityKind
       replyCount
       replyExpandKeys
@@ -64,7 +63,6 @@ query feedbackQuery($topicId: String!, $focusKind: String!, $cursor: String, $li
       sumVotesIncremented
       upVoted
       ... on QuestionFeedback {
-        hasAnswered
         answers {
           isLocked
           isPinned
@@ -112,7 +110,6 @@ query feedbackQuery($topicId: String!, $focusKind: String!, $cursor: String, $li
           key
           lowQualityScore
           notifyOnAnswer
-          permalink
           qualityKind
           replyCount
           replyExpandKeys
@@ -173,7 +170,6 @@ query feedbackQuery($topicId: String!, $focusKind: String!, $cursor: String, $li
           key
           lowQualityScore
           notifyOnAnswer
-          permalink
           qualityKind
           replyCount
           replyExpandKeys

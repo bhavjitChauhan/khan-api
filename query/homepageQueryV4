@@ -49,7 +49,7 @@ query homepageQueryV4($kaid: String, $username: String) {
               __typename
             }
             signupCode
-            topics {
+            courses {
               id
               __typename
             }
@@ -57,7 +57,7 @@ query homepageQueryV4($kaid: String, $username: String) {
             isKacPilotClassroom
             isKmapClassroom
             isK4dClassroom
-            isChildAssignmentsClassroom
+            behavesAsRegularClassroom
             __typename
           }
           showAssignments

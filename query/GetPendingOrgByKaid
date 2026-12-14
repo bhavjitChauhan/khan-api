@@ -7,6 +7,8 @@ query GetPendingOrgByKaid($kaid: String!) {
     orgName
     stateCode
     postalCode
+    city
+    street
     identifiesAsMicroschool
     __typename
   }

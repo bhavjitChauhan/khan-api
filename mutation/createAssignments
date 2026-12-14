@@ -1,6 +1,6 @@
-mutation createAssignments($classDescriptors: [String!]!, $qualifiedContentDescriptorsList: [String!], $startDate: DateTime!, $dueDate: DateTime, $isDraft: Boolean, $studentKaids: [ID], $subjectSlug: String!, $questionSetType: ExerciseItemPickerStrategy, $title: String, $instructions: String, $configuredActivityInputs: String, $creationKaLocale: String!, $assignToAllStudents: Boolean) {
+mutation createAssignments($classDescriptors: [String!]!, $qualifiedContentDescriptorsList: [String!], $startDate: DateTime!, $dueDate: DateTime, $isDraft: Boolean, $studentKaids: [ID], $courseSlug: String!, $questionSetType: ExerciseItemPickerStrategy, $title: String, $instructions: String, $configuredActivityInputs: String, $creationKaLocale: String!, $assignToAllStudents: Boolean) {
   createAssignments(
-    assignment: {classroomDescriptors: $classDescriptors, qualifiedContentDescriptorsList: $qualifiedContentDescriptorsList, startDate: $startDate, dueDate: $dueDate, isDraft: $isDraft, studentKaids: $studentKaids, subjectSlug: $subjectSlug, exerciseItemPickerStrategy: $questionSetType, title: $title, instructions: $instructions, configuredActivityInputs: $configuredActivityInputs, creationKaLocale: $creationKaLocale, assignToAllStudents: $assignToAllStudents}
+    assignment: {classroomDescriptors: $classDescriptors, qualifiedContentDescriptorsList: $qualifiedContentDescriptorsList, startDate: $startDate, dueDate: $dueDate, isDraft: $isDraft, studentKaids: $studentKaids, courseSlug: $courseSlug, exerciseItemPickerStrategy: $questionSetType, title: $title, instructions: $instructions, configuredActivityInputs: $configuredActivityInputs, creationKaLocale: $creationKaLocale, assignToAllStudents: $assignToAllStudents}
   ) {
     assignments {
       ...NewAssignmentPostButtonFragment
@@ -18,12 +18,13 @@ fragment NewAssignmentPostButtonFragment on Assignment {
     kind
     __typename
   }
-  studentList {
+  classroom {
     id
     cacheId
     name
     isK4dClassroom
     isChildAssignmentsClassroom
+    behavesAsRegularClassroom
     signupCode
     __typename
   }

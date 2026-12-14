@@ -89,7 +89,7 @@ fragment CoachRequestAcceptedNotificationType on CoachRequestAcceptedNotificatio
     cacheId
     id
     name
-    topics {
+    courses {
       id
       slug
       iconUrl
@@ -172,7 +172,7 @@ fragment ProgramFeedbackNotificationType on ProgramFeedbackNotification {
   authorAvatarSrc
   authorNickname
   feedbackType
-  translatedScratchpadTitle
+  translatedProgramTitle
   content
   __typename
 }

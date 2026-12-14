@@ -1,0 +1,8 @@
+query ClassCodeByClassroomDescriptorQuery($classroomDescriptor: String!) {
+  classroom: classroomByDescriptorV2(descriptor: $classroomDescriptor) {
+    id
+    cacheId
+    signupCode
+    __typename
+  }
+}

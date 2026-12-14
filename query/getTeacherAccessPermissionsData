@@ -12,11 +12,9 @@ query getTeacherAccessPermissionsData {
     hasClasses
     isKmapStudent
     isK4dStudent
-    hasAccessToAIGuideDistrictClassroomTeacher
     classrooms {
       id
       cacheId
-      isK4dClassroom
       __typename
     }
     coachedChildAssignmentsClassrooms {

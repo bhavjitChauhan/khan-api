@@ -1,0 +1,9 @@
+mutation setClassroomLMSSync($cdiIDs: [String!]!, $lmsSync: [ClassroomLMSSyncType!]!) {
+  setClassroomLMSSync(cdiIDs: $cdiIDs, lmsSync: $lmsSync) {
+    error {
+      code
+      __typename
+    }
+    __typename
+  }
+}

@@ -1,7 +1,7 @@
-query getContentSearchResults($query: String!, $allowedTopicAncestors: [String], $contentKinds: [String], $numResults: Int) {
+query getContentSearchResults($query: String!, $allowedCurationNodeAncestorSlugs: [String], $contentKinds: [String], $numResults: Int, $kaRegion: String!) {
   searchPage(
     query: $query
-    allowedTopicAncestors: $allowedTopicAncestors
+    allowedCurationNodeAncestorSlugs: $allowedCurationNodeAncestorSlugs
     contentKinds: $contentKinds
     numResults: $numResults
   ) {
@@ -13,13 +13,13 @@ query getContentSearchResults($query: String!, $allowedTopicAncestors: [String],
         translatedTitle
         contentDescriptor
         translatedDescription
-        mappedStandards {
+        mappedStandards(region: $kaRegion) {
           id
           setId
           standardId
           __typename
         }
-        parentTopic {
+        parentCurationNode {
           id
           translatedTitle
           contentKind

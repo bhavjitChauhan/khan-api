@@ -10,10 +10,7 @@ query teacherKhanmigoTotalUsage($filter: KhanmigoTeacherFilters!) {
       flaggedChats
       avgFlaggedChatsPerUsersWithUsage
       avgFlaggedChatsPerPossibleUsers
-      messages
       avgMessagesPerChat
-      avgMessagesPerUserWithUsage
-      avgMessagesPerPossibleUsers
       __typename
     }
     byStudent {
@@ -25,7 +22,6 @@ query teacherKhanmigoTotalUsage($filter: KhanmigoTeacherFilters!) {
       }
       chats
       flaggedChats
-      messages
       avgMessagesPerChat
       activities
       __typename

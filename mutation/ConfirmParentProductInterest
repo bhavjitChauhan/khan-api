@@ -1,0 +1,10 @@
+mutation ConfirmParentProductInterest($setupIntentID: String!) {
+  confirmParentProductInterest(input: {setupIntentID: $setupIntentID}) {
+    success
+    error {
+      code
+      __typename
+    }
+    __typename
+  }
+}

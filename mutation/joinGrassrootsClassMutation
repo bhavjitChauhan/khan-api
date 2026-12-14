@@ -2,6 +2,10 @@ mutation joinGrassrootsClassMutation($classCode: String!) {
   joinStudent(classCode: $classCode) {
     isDistrictSynced
     errors
+    error {
+      code
+      __typename
+    }
     __typename
   }
 }

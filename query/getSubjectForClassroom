@@ -2,6 +2,11 @@ query getSubjectForClassroom($classroomDescriptor: String!) {
   classroomByDescriptorV2(descriptor: $classroomDescriptor) {
     id
     cacheId
+    courses {
+      id
+      domainSlug
+      __typename
+    }
     classroomDistrictInfo {
       id
       shouldShowAutoAssignedUMGModal

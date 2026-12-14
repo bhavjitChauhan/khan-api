@@ -1,11 +1,11 @@
 query ProgressByStudent($assignmentFilters: CoachAssignmentFilters, $classDescriptor: String!, $pageSize: Int, $after: ID) {
-  classroom: classroomByDescriptor(descriptor: $classDescriptor) {
+  classroom: classroomByDescriptorV2(descriptor: $classDescriptor) {
     id
     cacheId
     descriptor
     name
     studentKaidsAndNicknames {
-      id
+      kaid
       coachNickname
       __typename
     }
@@ -19,6 +19,7 @@ query ProgressByStudent($assignmentFilters: CoachAssignmentFilters, $classDescri
       }
       __typename
     }
+    isChildAssignmentsClassroom
     assignmentsPage(filters: $assignmentFilters, after: $after, pageSize: $pageSize) {
       assignments {
         id
@@ -32,8 +33,17 @@ query ProgressByStudent($assignmentFilters: CoachAssignmentFilters, $classDescri
           __typename
         }
         itemCompletionStates: itemCompletionStatesForAllStudents {
+          exerciseAttempts {
+            id
+            __typename
+          }
+          essaySession {
+            id
+            __typename
+          }
           completedOn
           studentKaid
+          state
           bestScore {
             numAttempted
             numCorrect

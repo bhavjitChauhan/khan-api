@@ -1,9 +1,10 @@
-mutation KAVideoPlayer_UpdateUserVideoSettings($noColorInVideos: Boolean, $muteVideos: Boolean, $playbackRate: PlaybackRate, $showCaptions: Boolean) {
+mutation KAVideoPlayer_UpdateUserVideoSettings($noColorInVideos: Boolean, $muteVideos: Boolean, $playbackRate: PlaybackRate, $showCaptions: Boolean, $prefersAudioDescriptions: Boolean) {
   setSettings(
     noColorInVideos: $noColorInVideos
     muteVideos: $muteVideos
     playbackRate: $playbackRate
     showCaptions: $showCaptions
+    prefersAudioDescriptions: $prefersAudioDescriptions
   ) {
     user {
       id
@@ -11,6 +12,7 @@ mutation KAVideoPlayer_UpdateUserVideoSettings($noColorInVideos: Boolean, $muteV
       muteVideos
       playbackRate
       showCaptions
+      prefersAudioDescriptions
       __typename
     }
     __typename

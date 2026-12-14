@@ -11,9 +11,12 @@ query ClassroomByDescriptorQuery($descriptor: String!) {
     googleClassId
     googleClassName
     countStudents
-    hasAssignments
+    hasContentAssignments: hasAnyAssignments(filters: {assignmentTypes: [CONTENT]})
     hasCourseMasteryGoals: hasCourseMasteryAssignments(filter: NO_KMAP)
-    hasMasteryAssignments
+    hasMasteryAssignments: hasAnyAssignments(
+      includeCourseMasteryGoals: true
+      filters: {assignmentTypes: [UNIT_MASTERY_GOAL]}
+    )
     classroomDistrictInfo {
       id
       isNweaMapSynced
@@ -52,7 +55,7 @@ query ClassroomByDescriptorQuery($descriptor: String!) {
       classWillBeRemovedInDays
       __typename
     }
-    topics {
+    courses {
       id
       key
       slug
@@ -60,9 +63,9 @@ query ClassroomByDescriptorQuery($descriptor: String!) {
       translatedStandaloneTitle
       iconPath
       domainSlug
-      isHighSchoolSubject
+      isHighSchoolCourse
       masteryEnabled
-      subjectMasteryEnabled
+      courseMasteryEnabled
       learnableContentSummary {
         countExercises
         __typename

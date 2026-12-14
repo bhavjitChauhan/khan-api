@@ -1,0 +1,9 @@
+mutation unlinkChild($childKaid: String!) {
+  unlinkChild(childKaid: $childKaid) {
+    error {
+      code
+      __typename
+    }
+    __typename
+  }
+}

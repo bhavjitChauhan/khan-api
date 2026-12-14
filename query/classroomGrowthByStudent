@@ -8,7 +8,7 @@ query classroomGrowthByStudent($filters: ClassroomGrowthFilters!, $classroomDesc
       kaid
       userDistrictInfos {
         id
-        displayNameForTeacher
+        displayName
         __typename
       }
       __typename

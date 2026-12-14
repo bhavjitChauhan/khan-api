@@ -7,7 +7,10 @@ query userSpinoffsOfProgram($spinoffOrigin: SpinoffOrigin!, $pageInfo: ListProgr
       programs {
         id
         key
-        authorKaid
+        author {
+          kaid
+          __typename
+        }
         authorNickname
         displayableSpinoffCount
         imagePath

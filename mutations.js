@@ -135,7 +135,6 @@ export default {
       fromVideoAuthor
       key
       notifyOnAnswer
-      permalink
       qualityKind
       replyCount
       replyExpandKeys
@@ -293,12 +292,13 @@ fragment AssignmentInfoFragment on Assignment {
     kind
     __typename
   }
-  studentList {
+  classroom {
     id
     cacheId
     name
     isK4dClassroom
     isChildAssignmentsClassroom
+    behavesAsRegularClassroom
     signupCode
     __typename
   }
@@ -382,7 +382,6 @@ fragment AssignmentInfoFragment on Assignment {
           readable
           toast
           urgent
-          continueUrl
           __typename
         }
         pointsEarned {
@@ -425,31 +424,6 @@ fragment AssignmentInfoFragment on Assignment {
     }
     __typename
   }
-}
-
-fragment courseChallengeTaskFields on SubjectChallengeTask {
-  id
-  key
-  completionCriteria {
-    name
-    __typename
-  }
-  contentKey
-  isCompleted
-  pointBounty
-  pointsEarned
-  promotionCriteria {
-    ...promotionCriteriaFields
-    __typename
-  }
-  reservedItems
-  reservedItemsCompleted
-  taskAttemptHistory {
-    ...taskAttemptHistoryFields
-    __typename
-  }
-  taskType
-  __typename
 }
 
 fragment masteryChallengeTaskFields on MasteryChallengeTask {
@@ -520,7 +494,6 @@ fragment problemCardFields on ProblemCard {
   cardType
   done
   exerciseName
-  problemType
   __typename
 }
 
@@ -554,6 +527,7 @@ fragment quizTaskFields on TopicQuizTask {
   isCompleted
   pointBounty
   pointsEarned
+  positionKey
   promotionCriteria {
     ...promotionCriteriaFields
     __typename
@@ -711,7 +685,7 @@ fragment userExerciseFields on UserExercise {
   }
 }`,
   BanUserMutation: `mutation BanUserMutation($targetKaid: String!, $banReason: String!) {
-  hellbanUser(targetKaid: $targetKaid, hellbanReason: $banReason) {
+  applyHellban(targetKaid: $targetKaid, hellbanReason: $banReason) {
     error {
       code
       __typename
@@ -894,15 +868,6 @@ fragment userExerciseFields on UserExercise {
     user {
       id
       kaid
-      canAccessDistrictsHomepage
-      isTeacher
-      hasUnresolvedInvitations
-      preferredKaLocale {
-        id
-        kaLocale
-        status
-        __typename
-      }
       __typename
     }
     __typename
@@ -933,15 +898,6 @@ fragment userExerciseFields on UserExercise {
     user {
       id
       kaid
-      canAccessDistrictsHomepage
-      isTeacher
-      hasUnresolvedInvitations
-      preferredKaLocale {
-        id
-        kaLocale
-        status
-        __typename
-      }
       __typename
     }
     continueUrl
@@ -3836,9 +3792,9 @@ fragment AssessmentItemTagFields on AssessmentItemTag {
   relatedContentId: lessonId
   __typename
 }`,
-  createAssignments: `mutation createAssignments($classDescriptors: [String!]!, $qualifiedContentDescriptorsList: [String!], $startDate: DateTime!, $dueDate: DateTime, $isDraft: Boolean, $studentKaids: [ID], $subjectSlug: String!, $questionSetType: ExerciseItemPickerStrategy, $title: String, $instructions: String, $configuredActivityInputs: String, $creationKaLocale: String!, $assignToAllStudents: Boolean) {
+  createAssignments: `mutation createAssignments($classDescriptors: [String!]!, $qualifiedContentDescriptorsList: [String!], $startDate: DateTime!, $dueDate: DateTime, $isDraft: Boolean, $studentKaids: [ID], $courseSlug: String!, $questionSetType: ExerciseItemPickerStrategy, $title: String, $instructions: String, $configuredActivityInputs: String, $creationKaLocale: String!, $assignToAllStudents: Boolean) {
   createAssignments(
-    assignment: {classroomDescriptors: $classDescriptors, qualifiedContentDescriptorsList: $qualifiedContentDescriptorsList, startDate: $startDate, dueDate: $dueDate, isDraft: $isDraft, studentKaids: $studentKaids, subjectSlug: $subjectSlug, exerciseItemPickerStrategy: $questionSetType, title: $title, instructions: $instructions, configuredActivityInputs: $configuredActivityInputs, creationKaLocale: $creationKaLocale, assignToAllStudents: $assignToAllStudents}
+    assignment: {classroomDescriptors: $classDescriptors, qualifiedContentDescriptorsList: $qualifiedContentDescriptorsList, startDate: $startDate, dueDate: $dueDate, isDraft: $isDraft, studentKaids: $studentKaids, courseSlug: $courseSlug, exerciseItemPickerStrategy: $questionSetType, title: $title, instructions: $instructions, configuredActivityInputs: $configuredActivityInputs, creationKaLocale: $creationKaLocale, assignToAllStudents: $assignToAllStudents}
   ) {
     assignments {
       ...NewAssignmentPostButtonFragment
@@ -3856,12 +3812,13 @@ fragment NewAssignmentPostButtonFragment on Assignment {
     kind
     __typename
   }
-  studentList {
+  classroom {
     id
     cacheId
     name
     isK4dClassroom
     isChildAssignmentsClassroom
+    behavesAsRegularClassroom
     signupCode
     __typename
   }
@@ -4009,7 +3966,7 @@ fragment NewAssignmentPostButtonFragment on Assignment {
     googleClassStudents: $googleClassStudents
     khanClassName: $khanClassName
   ) {
-    classroom {
+    classroom: classroomV2 {
       ...ClassroomData
       __typename
     }
@@ -4029,7 +3986,7 @@ fragment NewAssignmentPostButtonFragment on Assignment {
   }
 }
 
-fragment ClassroomData on StudentList {
+fragment ClassroomData on Classroom {
   cacheId
   id
   descriptor
@@ -4122,8 +4079,8 @@ fragment Program on Program {
   userAuthoredContentType
   __typename
 }`,
-  createStudentAccounts: `mutation createStudentAccounts($studentListKey: String, $students: [CreateStudentsInput]!) {
-  createStudents(students: $students, studentListKey: $studentListKey) {
+  createStudentAccounts: `mutation createStudentAccounts($classroomDescriptor: String, $students: [CreateStudentsInput]!) {
+  createStudents(students: $students, classroomDescriptor: $classroomDescriptor) {
     students {
       id
       username
@@ -4709,31 +4666,6 @@ fragment entry on TeamPageEntryForEditing {
   }
 }
 
-fragment courseChallengeTaskFields on SubjectChallengeTask {
-  id
-  key
-  completionCriteria {
-    name
-    __typename
-  }
-  contentKey
-  isCompleted
-  pointBounty
-  pointsEarned
-  promotionCriteria {
-    ...promotionCriteriaFields
-    __typename
-  }
-  reservedItems
-  reservedItemsCompleted
-  taskAttemptHistory {
-    ...taskAttemptHistoryFields
-    __typename
-  }
-  taskType
-  __typename
-}
-
 fragment masteryChallengeTaskFields on MasteryChallengeTask {
   id
   key
@@ -4763,7 +4695,6 @@ fragment problemCardFields on ProblemCard {
   cardType
   done
   exerciseName
-  problemType
   __typename
 }
 
@@ -4797,6 +4728,7 @@ fragment quizTaskFields on TopicQuizTask {
   isCompleted
   pointBounty
   pointsEarned
+  positionKey
   promotionCriteria {
     ...promotionCriteriaFields
     __typename
@@ -5005,7 +4937,6 @@ fragment problemCardFields on ProblemCard {
   cardType
   done
   exerciseName
-  problemType
   __typename
 }
 
@@ -6517,6 +6448,10 @@ fragment gtp_taskFragment on Task {
   joinStudent(classCode: $classCode) {
     isDistrictSynced
     errors
+    error {
+      code
+      __typename
+    }
     __typename
   }
 }`,
@@ -6948,12 +6883,13 @@ fragment CourseRevisionStructure on CourseRevision {
     __typename
   }
 }`,
-  loginWithAppleAuthCodeAndState: `mutation loginWithAppleAuthCodeAndState($authCode: String!, $state: String!, $userData: AppleUserData, $role: UserRole, $flowType: OAuthFlowType) {
+  loginWithAppleAuthCodeAndState: `mutation loginWithAppleAuthCodeAndState($authCode: String!, $state: String!, $userData: AppleUserData, $role: UserRole, $birthdate: Date, $flowType: OAuthFlowType) {
   loginWithAppleAuthCodeAndState(
     authCode: $authCode
     state: $state
     userData: $userData
     role: $role
+    birthdate: $birthdate
     flowType: $flowType
   ) {
     error {
@@ -6970,10 +6906,11 @@ fragment CourseRevisionStructure on CourseRevision {
     __typename
   }
 }`,
-  loginWithClasslink: `mutation loginWithClasslink($classlinkCode: String, $useDevClasslinkClient: Boolean) {
+  loginWithClasslink: `mutation loginWithClasslink($classlinkCode: String, $useDevClasslinkClient: Boolean, $referrerUrl: String) {
   loginWithClasslink(
     classlinkCode: $classlinkCode
     useDevClasslinkClient: $useDevClasslinkClient
+    referrerUrl: $referrerUrl
   ) {
     user {
       id
@@ -7032,11 +6969,12 @@ fragment CourseRevisionStructure on CourseRevision {
     __typename
   }
 }`,
-  loginWithFacebookMutation: `mutation loginWithFacebookMutation($token: String!, $role: UserRole, $inviteId: String, $flowType: OAuthFlowType) {
+  loginWithFacebookMutation: `mutation loginWithFacebookMutation($token: String!, $role: UserRole, $inviteId: String, $birthdate: Date, $flowType: OAuthFlowType) {
   loginWithFacebook(
     token: $token
     role: $role
     inviteId: $inviteId
+    birthdate: $birthdate
     flowType: $flowType
   ) {
     user {
@@ -7090,8 +7028,8 @@ fragment CourseRevisionStructure on CourseRevision {
     __typename
   }
 }`,
-  logoutMutation: `mutation logoutMutation($allowClever: Boolean!, $continueUrl: String!, $finish: Boolean!) {
-  logout(allowClever: $allowClever, continueUrl: $continueUrl, finish: $finish) {
+  logoutMutation: `mutation logoutMutation($allowClever: Boolean!, $continueUrl: String!) {
+  logout(allowClever: $allowClever, continueUrl: $continueUrl) {
     continueUrl
     __typename
   }
@@ -7352,9 +7290,6 @@ fragment CourseRevisionStructure on CourseRevision {
   ) {
     token
     inviteId
-    isParent
-    isTeacher
-    isStudentInvite
     unverifiedUser {
       email
       nickname
@@ -7418,12 +7353,13 @@ fragment AssignmentInfoFragment on Assignment {
     kind
     __typename
   }
-  studentList {
+  classroom {
     id
     cacheId
     name
     isK4dClassroom
     isChildAssignmentsClassroom
+    behavesAsRegularClassroom
     signupCode
     __typename
   }
@@ -7798,6 +7734,13 @@ fragment entry on TeamPageEntryForEditing {
         }
         __typename
       }
+      ... on SubjectChallengeTask {
+        taskAttemptHistory {
+          itemId
+          __typename
+        }
+        __typename
+      }
       __typename
     }
     __typename
@@ -7985,12 +7928,13 @@ fragment entry on TeamPageEntryForEditing {
     __typename
   }
 }`,
-  SetAccessibility: `mutation SetAccessibility($kaid: String!, $hideVisual: Boolean!, $prefersReducedMotion: Boolean!, $noColorInVideos: Boolean!, $soundOn: Boolean) {
+  SetAccessibility: `mutation SetAccessibility($kaid: String!, $hideVisual: Boolean!, $prefersReducedMotion: Boolean!, $noColorInVideos: Boolean!, $prefersAudioDescriptions: Boolean!, $soundOn: Boolean) {
   setSettings(
     kaid: $kaid
     hideVisual: $hideVisual
     prefersReducedMotion: $prefersReducedMotion
     noColorInVideos: $noColorInVideos
+    prefersAudioDescriptions: $prefersAudioDescriptions
     soundOn: $soundOn
   ) {
     user {
@@ -7998,6 +7942,7 @@ fragment entry on TeamPageEntryForEditing {
       hideVisual
       prefersReducedMotion
       noColorInVideos
+      prefersAudioDescriptions
       soundOn
       __typename
     }
@@ -8043,12 +7988,12 @@ fragment entry on TeamPageEntryForEditing {
     __typename
   }
 }`,
-  SetBasicSettings: `mutation SetBasicSettings($kaid: String!, $nickname: String, $username: String, $userLanguage: String, $region: String, $birthdate: String) {
+  SetBasicSettings: `mutation SetBasicSettings($kaid: String!, $nickname: String, $username: String, $kaLocale: String, $region: String, $birthdate: String) {
   setSettings(
     kaid: $kaid
     nickname: $nickname
     username: $username
-    userLanguage: $userLanguage
+    kaLocale: $kaLocale
     region: $region
     birthdate: $birthdate
   ) {
@@ -8056,7 +8001,11 @@ fragment entry on TeamPageEntryForEditing {
       id
       nickname
       username
-      userLanguage
+      preferredKaLocale {
+        id
+        kaLocale
+        __typename
+      }
       region
       birthdate
       homepageUrl
@@ -8364,7 +8313,7 @@ fragment entry on TeamPageEntryForEditing {
     __typename
   }
 }`,
-  setSettingsMutationWithErrors: `mutation setSettingsMutationWithErrors($kaid: String!, $nickname: String, $username: String, $soundOn: Boolean, $muteVideos: Boolean, $showCaptions: Boolean, $playbackRate: PlaybackRate, $userLanguage: String, $region: String, $birthdate: String, $hideVisual: Boolean, $prefersReducedMotion: Boolean, $noColorInVideos: Boolean) {
+  setSettingsMutationWithErrors: `mutation setSettingsMutationWithErrors($kaid: String!, $nickname: String, $username: String, $soundOn: Boolean, $muteVideos: Boolean, $showCaptions: Boolean, $playbackRate: PlaybackRate, $kaLocale: String, $region: String, $birthdate: String, $hideVisual: Boolean, $prefersReducedMotion: Boolean, $noColorInVideos: Boolean, $prefersAudioDescriptions: Boolean) {
   setSettings(
     kaid: $kaid
     nickname: $nickname
@@ -8373,12 +8322,13 @@ fragment entry on TeamPageEntryForEditing {
     muteVideos: $muteVideos
     showCaptions: $showCaptions
     playbackRate: $playbackRate
-    userLanguage: $userLanguage
+    kaLocale: $kaLocale
     region: $region
     birthdate: $birthdate
     hideVisual: $hideVisual
     prefersReducedMotion: $prefersReducedMotion
     noColorInVideos: $noColorInVideos
+    prefersAudioDescriptions: $prefersAudioDescriptions
   ) {
     user {
       id
@@ -8387,12 +8337,17 @@ fragment entry on TeamPageEntryForEditing {
       soundOn
       muteVideos
       showCaptions
-      userLanguage
+      preferredKaLocale {
+        id
+        kaLocale
+        __typename
+      }
       region
       birthdate
       hideVisual
       prefersReducedMotion
       noColorInVideos
+      prefersAudioDescriptions
       __typename
     }
     errors {
@@ -8834,7 +8789,7 @@ fragment Program on Program {
   }
 }`,
   UnbanUserMutation: `mutation UnbanUserMutation($targetKaid: String!) {
-  unhellbanUser(targetKaid: $targetKaid) {
+  removeHellban(targetKaid: $targetKaid) {
     error {
       code
       __typename
@@ -8964,12 +8919,13 @@ fragment NewAssignmentPostButtonFragment on Assignment {
     kind
     __typename
   }
-  studentList {
+  classroom {
     id
     cacheId
     name
     isK4dClassroom
     isChildAssignmentsClassroom
+    behavesAsRegularClassroom
     signupCode
     __typename
   }
@@ -8999,18 +8955,14 @@ fragment NewAssignmentPostButtonFragment on Assignment {
         title
         __typename
       }
-      studentList {
+      classroom {
         id
         cacheId
         name
+        isChildAssignmentsClassroom
         __typename
       }
       students {
-        id
-        kaid
-        __typename
-      }
-      coach {
         id
         kaid
         __typename
@@ -9033,26 +8985,7 @@ fragment NewAssignmentPostButtonFragment on Assignment {
     input: {currentStep: $currentStep, programId: $programId, lessonId: $lessonId, stashedCode: $stashedCode, status: $status}
   ) {
     actionResults {
-      pointsEarned {
-        points
-        __typename
-      }
-      notificationsAdded {
-        badges
-        avatarParts
-        readable
-        urgent
-        toast
-        continueUrl
-        __typename
-      }
-      tutorialNodeProgress {
-        contentId
-        progress
-        __typename
-      }
       userProfile {
-        countVideosCompleted
         points
         countBrandNewNotifications
         __typename
@@ -9280,7 +9213,6 @@ fragment NewAssignmentPostButtonFragment on Assignment {
       fromVideoAuthor
       key
       notifyOnAnswer
-      permalink
       qualityKind
       replyCount
       replyExpandKeys
@@ -9341,7 +9273,7 @@ fragment NewAssignmentPostButtonFragment on Assignment {
     classroomKey: $classroomKey
     khanClassName: $khanClassName
   ) {
-    classroom {
+    classroom: classroomV2 {
       ...ClassroomData
       __typename
     }
@@ -9361,7 +9293,7 @@ fragment NewAssignmentPostButtonFragment on Assignment {
   }
 }
 
-fragment ClassroomData on StudentList {
+fragment ClassroomData on Classroom {
   cacheId
   id
   descriptor
@@ -9412,26 +9344,7 @@ fragment UnlinkedStudentData on UnsuccessfullyLinkedGoogleClassStudent {
   updateInteractiveProgress: `mutation updateInteractiveProgress($programId: ID!, $lessonId: ID!) {
   updateInteractiveProgress(input: {programId: $programId, lessonId: $lessonId}) {
     actionResults {
-      pointsEarned {
-        points
-        __typename
-      }
-      notificationsAdded {
-        badges
-        avatarParts
-        readable
-        urgent
-        toast
-        continueUrl
-        __typename
-      }
-      tutorialNodeProgress {
-        contentId
-        progress
-        __typename
-      }
       userProfile {
-        countVideosCompleted
         points
         countBrandNewNotifications
         __typename
@@ -9581,26 +9494,7 @@ fragment Program on Program {
     input: {programId: $programId, lessonId: $lessonId, stashedCode: $stashedCode, status: $status}
   ) {
     actionResults {
-      pointsEarned {
-        points
-        __typename
-      }
-      notificationsAdded {
-        badges
-        avatarParts
-        readable
-        urgent
-        toast
-        continueUrl
-        __typename
-      }
-      tutorialNodeProgress {
-        contentId
-        progress
-        __typename
-      }
       userProfile {
-        countVideosCompleted
         points
         countBrandNewNotifications
         __typename
@@ -9741,26 +9635,7 @@ fragment Program on Program {
     input: {fullyWatched: $fullyWatched, lastMsWatched: $lastMsWatched, lessonId: $lessonId, msDuration: $msDuration, msWatched: $msWatched, programId: $programId, updateProgress: $updateProgress}
   ) {
     actionResults {
-      pointsEarned {
-        points
-        __typename
-      }
-      notificationsAdded {
-        badges
-        avatarParts
-        readable
-        urgent
-        toast
-        continueUrl
-        __typename
-      }
-      tutorialNodeProgress {
-        contentId
-        progress
-        __typename
-      }
       userProfile {
-        countVideosCompleted
         points
         countBrandNewNotifications
         __typename
@@ -9942,7 +9817,6 @@ fragment entry on TeamPageEntryForEditing {
         readable
         urgent
         toast
-        continueUrl
         __typename
       }
       ... on VideoActionResults {
@@ -10167,7 +10041,6 @@ fragment entry on TeamPageEntryForEditing {
         iconUrl
         __typename
       }
-      studentProgressMedian
       __typename
     }
     error {
@@ -11948,11 +11821,6 @@ fragment TaskFragment on AssessmentTask {
 }`,
   addFavoritedTeacherTool: `mutation addFavoritedTeacherTool($toolID: ID!, $configName: String!) {
   aiGuideAddFavoritedTeacherTool(toolID: $toolID, configName: $configName) {
-    favoritedTool {
-      id
-      configName
-      __typename
-    }
     error {
       code
       debugMessage
@@ -11963,11 +11831,6 @@ fragment TaskFragment on AssessmentTask {
 }`,
   deleteFavoritedTeacherTool: `mutation deleteFavoritedTeacherTool($toolID: ID!, $configName: String!) {
   aiGuideDeleteFavoritedTeacherTool(toolID: $toolID, configName: $configName) {
-    favoritedTool {
-      id
-      configName
-      __typename
-    }
     error {
       code
       debugMessage
@@ -12112,8 +11975,8 @@ fragment TaskFragment on AssessmentTask {
     __typename
   }
 }`,
-  createTransferAuthTokenMutation: `mutation createTransferAuthTokenMutation($canvasProfileKeyName: String) {
-  createTransferAuthToken(canvasProfileKeyName: $canvasProfileKeyName) {
+  createTransferAuthTokenMutation: `mutation createTransferAuthTokenMutation {
+  createTransferAuthToken {
     token
     __typename
   }
@@ -12902,7 +12765,6 @@ fragment taskAttemptHistoryFields on TaskProblemAttempt {
 }`,
   acceptDistrictTrialTOS: `mutation acceptDistrictTrialTOS($input: AcceptDistrictTrialTOSInput!) {
   acceptDistrictTrialTOS(input: $input) {
-    districtID
     error {
       code
       debugMessage
@@ -14236,12 +14098,13 @@ fragment MasteryAssignment on MasteryAssignment {
     __typename
   }
 }`,
-  KAVideoPlayer_UpdateUserVideoSettings: `mutation KAVideoPlayer_UpdateUserVideoSettings($noColorInVideos: Boolean, $muteVideos: Boolean, $playbackRate: PlaybackRate, $showCaptions: Boolean) {
+  KAVideoPlayer_UpdateUserVideoSettings: `mutation KAVideoPlayer_UpdateUserVideoSettings($noColorInVideos: Boolean, $muteVideos: Boolean, $playbackRate: PlaybackRate, $showCaptions: Boolean, $prefersAudioDescriptions: Boolean) {
   setSettings(
     noColorInVideos: $noColorInVideos
     muteVideos: $muteVideos
     playbackRate: $playbackRate
     showCaptions: $showCaptions
+    prefersAudioDescriptions: $prefersAudioDescriptions
   ) {
     user {
       id
@@ -14249,6 +14112,7 @@ fragment MasteryAssignment on MasteryAssignment {
       muteVideos
       playbackRate
       showCaptions
+      prefersAudioDescriptions
       __typename
     }
     __typename
@@ -14648,7 +14512,7 @@ fragment MasteryAssignment on MasteryAssignment {
     classroom {
       id
       cacheId
-      topics {
+      courses {
         id
         masteryEnabled
         __typename
@@ -14780,10 +14644,9 @@ fragment MasteryAssignment on MasteryAssignment {
     __typename
   }
 }`,
-  AdminSelfServeCreateAvalaraECommerceToken: `mutation AdminSelfServeCreateAvalaraECommerceToken {
-  createAvalaraECommerceToken {
+  AdminSelfServeCreateAvalaraECommerceToken: `mutation AdminSelfServeCreateAvalaraECommerceToken($subscriptionID: String) {
+  createAvalaraECommerceToken(subscriptionID: $subscriptionID) {
     token
-    createdDate
     expirationDate
     error {
       code
@@ -14834,7 +14697,6 @@ fragment MasteryAssignment on MasteryAssignment {
   RefreshAvalaraECommerceToken: `mutation RefreshAvalaraECommerceToken($token: String!) {
   refreshAvalaraECommerceToken(token: $token) {
     token
-    createdDate
     expirationDate
     error {
       code
@@ -15188,6 +15050,128 @@ fragment MasteryAssignment on MasteryAssignment {
     }
     errors {
       code
+      __typename
+    }
+    __typename
+  }
+}`,
+  ClearFlagsForProgram: `mutation ClearFlagsForProgram($id: ID!) {
+  clearFlagsForProgram(id: $id) {
+    error {
+      code
+      __typename
+    }
+    __typename
+  }
+}`,
+  ConfirmParentProductInterest: `mutation ConfirmParentProductInterest($setupIntentID: String!) {
+  confirmParentProductInterest(input: {setupIntentID: $setupIntentID}) {
+    success
+    error {
+      code
+      __typename
+    }
+    __typename
+  }
+}`,
+  FlagProgramById: `mutation FlagProgramById($id: ID!, $flag: String!, $justification: String) {
+  flagProgramById(id: $id, flag: $flag, justification: $justification) {
+    error {
+      code
+      __typename
+    }
+    __typename
+  }
+}`,
+  RegisterParentProductInterest: `mutation RegisterParentProductInterest($confirmationTokenID: String!, $hCaptchaToken: String!, $name: String) {
+  registerParentProductInterest(
+    input: {confirmationTokenID: $confirmationTokenID, hCaptchaToken: $hCaptchaToken, name: $name}
+  ) {
+    success
+    setupIntentClientSecret
+    setupIntentID
+    error {
+      code
+      __typename
+    }
+    __typename
+  }
+}`,
+  UpdateCourseMasteryAssignmentMutation: `mutation UpdateCourseMasteryAssignmentMutation($id: ID!, $studentKaids: [ID]!, $dueDate: DateTime!) {
+  updateCourseMasteryAssignment(
+    updateCourseMasteryAssignmentInput: {id: $id, studentKaids: $studentKaids, dueDate: $dueDate}
+  ) {
+    assignment: assignmentV2 {
+      id
+      dueDate
+      __typename
+    }
+    __typename
+  }
+}`,
+  archiveCourseMasteryAssignment: `mutation archiveCourseMasteryAssignment($assignmentId: ID!) {
+  archiveCourseMasteryAssignments(ids: [$assignmentId]) {
+    assignments: assignmentsV2 {
+      id
+      __typename
+    }
+    __typename
+  }
+}`,
+  invalidateAllSessions: `mutation invalidateAllSessions($kaid: String!) {
+  invalidateAllSessions(kaid: $kaid) {
+    error {
+      code
+      __typename
+    }
+    __typename
+  }
+}`,
+  revokeLoginSession: `mutation revokeLoginSession($hashedID: ID!) {
+  revokeLoginSession(hashedID: $hashedID) {
+    error {
+      code
+      __typename
+    }
+    __typename
+  }
+}`,
+  setClassroomLMSSync: `mutation setClassroomLMSSync($cdiIDs: [String!]!, $lmsSync: [ClassroomLMSSyncType!]!) {
+  setClassroomLMSSync(cdiIDs: $cdiIDs, lmsSync: $lmsSync) {
+    error {
+      code
+      __typename
+    }
+    __typename
+  }
+}`,
+  settingsPackageScheduleUserDeletionMutation: `mutation settingsPackageScheduleUserDeletionMutation($targetKaid: String!, $keepActivityIfNecessary: Boolean) {
+  scheduleUserDeletion(
+    targetKaid: $targetKaid
+    keepActivityIfNecessary: $keepActivityIfNecessary
+  ) {
+    error {
+      code
+      __typename
+    }
+    __typename
+  }
+}`,
+  unlinkChild: `mutation unlinkChild($childKaid: String!) {
+  unlinkChild(childKaid: $childKaid) {
+    error {
+      code
+      __typename
+    }
+    __typename
+  }
+}`,
+  RealTimeMessaging_CreateRealTimeAccessToken: `mutation RealTimeMessaging_CreateRealTimeAccessToken {
+  createRealTimeAccessToken {
+    token
+    error {
+      code
+      debugMessage
       __typename
     }
     __typename

@@ -9,7 +9,7 @@ query ContentCarouselContent($descriptors: [String!]!) {
       duration
       __typename
     }
-    parentTopic {
+    parentCurationNode {
       id
       slug
       translatedTitle

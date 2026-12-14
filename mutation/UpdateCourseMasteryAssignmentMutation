@@ -1,0 +1,12 @@
+mutation UpdateCourseMasteryAssignmentMutation($id: ID!, $studentKaids: [ID]!, $dueDate: DateTime!) {
+  updateCourseMasteryAssignment(
+    updateCourseMasteryAssignmentInput: {id: $id, studentKaids: $studentKaids, dueDate: $dueDate}
+  ) {
+    assignment: assignmentV2 {
+      id
+      dueDate
+      __typename
+    }
+    __typename
+  }
+}

@@ -30,7 +30,7 @@ query StudentKMapGoals($kaid: String, $isPast: Boolean!, $classDescriptor: Strin
         __typename
       }
       dueDate
-      topic {
+      course {
         ... on KMapTopic {
           strandKey
           band
@@ -53,6 +53,8 @@ query StudentKMapGoals($kaid: String, $isPast: Boolean!, $classDescriptor: Strin
           percentage
           pointsEarned
           pointsAvailable
+          skillsProficient
+          skillsTotal
           __typename
         }
         __typename

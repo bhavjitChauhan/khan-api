@@ -60,7 +60,7 @@ query getCoachAssignmentReport($assignmentId: String!, $teacherKaid: String!) {
           draft {
             id
             feedbackList {
-              id
+              feedbackID
               isResolved
               isPositive
               __typename

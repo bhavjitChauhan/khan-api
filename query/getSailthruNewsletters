@@ -5,7 +5,7 @@ query getSailthruNewsletters($targetKaid: String) {
       sailthruSubscriptions {
         checked
         description
-        key
+        token
         __typename
       }
       __typename

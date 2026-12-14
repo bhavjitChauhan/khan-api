@@ -3,7 +3,7 @@ query getUserCoaches($kaid: String!) {
     id
     classroomDistrictInfos {
       id
-      teacherUserDistrictInfoIDs {
+      teacherUserDistrictInfos {
         id
         kaid
         __typename

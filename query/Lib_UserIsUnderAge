@@ -1,0 +1,7 @@
+query Lib_UserIsUnderAge($kaid: String!) {
+  user(kaid: $kaid) {
+    id
+    isChild
+    __typename
+  }
+}

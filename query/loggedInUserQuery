@@ -1,11 +1,12 @@
-query loggedInUserQuery {
+query loggedInUserQuery($devBypassFamiliesRolloutFlag: Boolean) {
   user {
     id
     kaid
     canAccessDistrictsHomepage
     isTeacher
+    isParent
+    hasChildren
     hasClasses
-    hasUnresolvedInvitations
     isInKacPilotDistrict
     preferredKaLocale {
       id
@@ -24,6 +25,9 @@ query loggedInUserQuery {
     }
     homepageUrl
     canAccessKaclBasedOnUserRequest
+    canAccessKAFamiliesBasedOnUserRequest(
+      devBypassFamiliesRolloutFlag: $devBypassFamiliesRolloutFlag
+    )
     hasUnifiedTeacherRole: hasUnifiedUserRole(role: TEACHER)
     hasUnifiedCoachRole: hasUnifiedUserRole(role: COACH)
     age
@@ -31,7 +35,7 @@ query loggedInUserQuery {
     classrooms {
       id
       cacheId
-      isChildAssignmentsClassroom
+      behavesAsRegularClassroom
       __typename
     }
     __typename

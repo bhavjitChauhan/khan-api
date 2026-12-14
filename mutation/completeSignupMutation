@@ -13,15 +13,6 @@ mutation completeSignupMutation($nickname: String!, $password: String!, $usernam
     user {
       id
       kaid
-      canAccessDistrictsHomepage
-      isTeacher
-      hasUnresolvedInvitations
-      preferredKaLocale {
-        id
-        kaLocale
-        status
-        __typename
-      }
       __typename
     }
     continueUrl

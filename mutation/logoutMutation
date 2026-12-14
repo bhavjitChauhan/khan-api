@@ -1,5 +1,5 @@
-mutation logoutMutation($allowClever: Boolean!, $continueUrl: String!, $finish: Boolean!) {
-  logout(allowClever: $allowClever, continueUrl: $continueUrl, finish: $finish) {
+mutation logoutMutation($allowClever: Boolean!, $continueUrl: String!) {
+  logout(allowClever: $allowClever, continueUrl: $continueUrl) {
     continueUrl
     __typename
   }

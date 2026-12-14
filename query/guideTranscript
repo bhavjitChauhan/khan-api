@@ -7,7 +7,6 @@ query guideTranscript($transcriptId: String!) {
     kaid
     title
     insights {
-      interests
       topics
       offTopic
       safety

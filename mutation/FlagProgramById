@@ -1,0 +1,9 @@
+mutation FlagProgramById($id: ID!, $flag: String!, $justification: String) {
+  flagProgramById(id: $id, flag: $flag, justification: $justification) {
+    error {
+      code
+      __typename
+    }
+    __typename
+  }
+}

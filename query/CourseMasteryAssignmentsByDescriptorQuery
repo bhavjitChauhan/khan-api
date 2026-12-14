@@ -1,0 +1,28 @@
+query CourseMasteryAssignmentsByDescriptorQuery($classDescriptor: String!) {
+  classroom: classroomByDescriptorV2(descriptor: $classDescriptor) {
+    id
+    cacheId
+    assignments: courseMasteryAssignments(filter: NO_KMAP) {
+      id
+      dueDate
+      assignedDate
+      subject: course {
+        id
+        courseMasteryEnabled
+        title: translatedTitle
+        __typename
+      }
+      activeStudentData: activeStudentDataV2 {
+        kaid
+        __typename
+      }
+      __typename
+    }
+    studentKaidsAndNicknames {
+      kaid
+      coachNickname
+      __typename
+    }
+    __typename
+  }
+}

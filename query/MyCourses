@@ -38,7 +38,7 @@ query MyCourses {
     districtGradeLevel
     cleverId
     isDistrictSynced
-    classPickerSubjectProgresses {
+    classPickerCourseProgresses {
       ...CourseProgress
       __typename
     }
@@ -60,8 +60,8 @@ query MyCourses {
   }
 }
 
-fragment CourseProgress on SubjectProgress {
-  topic {
+fragment CourseProgress on CourseProgress {
+  curationNode {
     domainSlug
     iconPath
     id
@@ -72,17 +72,19 @@ fragment CourseProgress on SubjectProgress {
   }
   unitProgresses {
     lastWorkedOn
-    currentMastery {
+    currentMastery: currentMasteryV2 {
       percentage
+      skillsProficient
+      skillsTotal
       __typename
     }
-    topic {
+    curationNode {
       id
       iconPath
       title: translatedTitle
       relativeUrl
       masteryEnabled
-      subjectMasteryEnabled
+      courseMasteryEnabled
       __typename
     }
     __typename

@@ -1,0 +1,8 @@
+query IsChildAssignmentsClassroomQuery($classroomDescriptor: String!) {
+  classroom: classroomByDescriptorV2(descriptor: $classroomDescriptor) {
+    id
+    cacheId
+    isChildAssignmentsClassroom
+    __typename
+  }
+}

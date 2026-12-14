@@ -2,9 +2,15 @@ query getClassroomsAndPrimaryOffering {
   districtPrimaryOfferingAsTeacher
   coach: user {
     id
-    studentLists: coachedStudentLists {
+    classrooms: coachedClassrooms {
       id
       cacheId
+      __typename
+    }
+    userDistrictInfos {
+      id
+      hasKadSelfServe
+      primaryRole
       __typename
     }
     __typename

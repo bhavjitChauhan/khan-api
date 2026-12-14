@@ -1,0 +1,3 @@
+query CanEditCourse($courseId: String!) {
+  isCourseEditableByCurrentUser(courseId: $courseId)
+}

@@ -3,12 +3,12 @@ query ClassroomByCode($classCode: String!) {
     cacheId
     coachKaid
     descriptor
-    hasAssignments
+    hasContentAssignments: hasAnyAssignments(filters: {assignmentTypes: [CONTENT]})
     id
     name
     signupCode
     isKacPilotClassroom
-    isChildAssignmentsClassroom
+    behavesAsRegularClassroom
     __typename
   }
 }

@@ -1,24 +1,24 @@
 query getClassesAndStudents {
   coach: user {
     id
-    studentLists: coachedClassrooms {
+    classrooms: coachedClassrooms {
       id
       descriptor
       cacheId
       name
       signupCode
       studentKaidsAndNicknames {
-        id
         kaid
         coachNickname
         __typename
       }
-      topics {
+      courses {
         id
         __typename
       }
       isK4dClassroom
       isChildAssignmentsClassroom
+      behavesAsRegularClassroom
       __typename
     }
     __typename

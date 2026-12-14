@@ -5,7 +5,6 @@ query aiGuideInvitationInfo($token: String!) {
     hasHitUsageLimit
     __typename
   }
-  isEnrolledInAIGuide
   user {
     id
     age

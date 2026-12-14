@@ -2,7 +2,7 @@ query getClassList {
   coach: user {
     id
     nickname
-    studentLists: coachedClassrooms {
+    classrooms: coachedClassrooms {
       name
       id
       signupCode
@@ -14,9 +14,11 @@ query getClassList {
       googleClassId
       googleClassName
       countStudents
-      hasAssignments
+      hasContentAssignments: hasAnyAssignments(filters: {assignmentTypes: [CONTENT]})
       hasCourseMasteryGoals: hasCourseMasteryAssignments(filter: NO_KMAP)
-      hasMasteryAssignments(filters: NO_KMAP)
+      hasUnitMasteryGoals: hasAnyAssignments(
+        filters: {assignmentTypes: [UNIT_MASTERY_GOAL]}
+      )
       classroomDistrictInfo {
         id
         isNweaMapSynced
@@ -59,7 +61,7 @@ query getClassList {
         classWillBeRemovedInDays
         __typename
       }
-      topics {
+      courses {
         id
         key
         slug
@@ -67,9 +69,9 @@ query getClassList {
         translatedStandaloneTitle
         iconPath
         domainSlug
-        isHighSchoolSubject
+        isHighSchoolCourse
         masteryEnabled
-        subjectMasteryEnabled
+        courseMasteryEnabled
         learnableContentSummary {
           countExercises
           __typename

@@ -10,8 +10,8 @@ query UserDistrictStudentsQuery($classDescriptor: String!) {
         id
         kaid
         uuid
-        displayNameForTeacher
-        districtProvidedEmail
+        displayName
+        email
         __typename
       }
       district {
@@ -21,7 +21,6 @@ query UserDistrictStudentsQuery($classDescriptor: String!) {
       __typename
     }
     studentKaidsAndNicknames {
-      id
       kaid
       coachNickname
       __typename

@@ -3,26 +3,7 @@ mutation updateChallengeProgress($currentStep: Int, $programId: ID!, $lessonId: 
     input: {currentStep: $currentStep, programId: $programId, lessonId: $lessonId, stashedCode: $stashedCode, status: $status}
   ) {
     actionResults {
-      pointsEarned {
-        points
-        __typename
-      }
-      notificationsAdded {
-        badges
-        avatarParts
-        readable
-        urgent
-        toast
-        continueUrl
-        __typename
-      }
-      tutorialNodeProgress {
-        contentId
-        progress
-        __typename
-      }
       userProfile {
-        countVideosCompleted
         points
         countBrandNewNotifications
         __typename

@@ -40,7 +40,6 @@ mutation updateUserVideoProgress($input: UserVideoProgressInput!) {
         readable
         urgent
         toast
-        continueUrl
         __typename
       }
       ... on VideoActionResults {

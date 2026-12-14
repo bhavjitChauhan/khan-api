@@ -3,7 +3,6 @@ query getCreateMasteryAssignmentsFormData($classroomDescriptor: String!, $course
     id
     cacheId
     studentKaidsAndNicknames {
-      id
       kaid
       coachNickname
       __typename

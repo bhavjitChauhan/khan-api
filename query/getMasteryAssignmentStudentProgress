@@ -9,6 +9,8 @@ query getMasteryAssignmentStudentProgress($classCode: String!, $descriptors: [Ma
         kaid
         currentMasteryV2 {
           percentage
+          skillsProficient
+          skillsTotal
           __typename
         }
         __typename

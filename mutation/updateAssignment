@@ -19,12 +19,13 @@ fragment NewAssignmentPostButtonFragment on Assignment {
     kind
     __typename
   }
-  studentList {
+  classroom {
     id
     cacheId
     name
     isK4dClassroom
     isChildAssignmentsClassroom
+    behavesAsRegularClassroom
     signupCode
     __typename
   }

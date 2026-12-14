@@ -1,13 +1,27 @@
-query getProfileWidgets($kaid: String!) {
+query getProfileWidgets($kaid: String!, $programsSort: ListProgramSortOrder!) {
+  actorUser: user {
+    id
+    canManageDistrictStudent(studentKaid: $kaid)
+    __typename
+  }
   user(kaid: $kaid) {
     id
     kaid
     badgeCounts
     isChild
+    isActor
+    isCoachedByActor
+    isManagedByActor
+    canViewUserProgress: actorHasUserScopedPermission(
+      capability: CAN_VIEW_USER_PROGRESS
+    )
     profile {
       programs {
         id
-        authorKaid
+        author {
+          kaid
+          __typename
+        }
         authorNickname
         deleted
         displayableSpinoffCount
@@ -20,10 +34,13 @@ query getProfileWidgets($kaid: String!) {
       }
       __typename
     }
-    programs(sort: TOP, pageInfo: {itemsPerPage: 2}) {
+    programs(sort: $programsSort, pageInfo: {itemsPerPage: 2}) {
       programs {
         id
-        authorKaid
+        author {
+          kaid
+          __typename
+        }
         authorNickname
         deleted
         displayableSpinoffCount

@@ -1,0 +1,47 @@
+query ClassCourseMasteryProgress($classDescriptor: String!, $courseId: String!, $teacherKaid: String!) {
+  topicById(id: $courseId) {
+    id
+    childCurationNodesV1 {
+      id
+      translatedTitle
+      __typename
+    }
+    __typename
+  }
+  classroom: classroomByDescriptorV2(descriptor: $classDescriptor) {
+    id
+    cacheId
+    students {
+      id
+      coachNickname(teacherKaid: $teacherKaid)
+      courseProgress(courseId: $courseId) {
+        currentMastery: currentMasteryV2 {
+          percentage
+          pointsEarned
+          pointsAvailable
+          skillsProficient
+          skillsTotal
+          __typename
+        }
+        unitProgresses {
+          curationNode {
+            id
+            __typename
+          }
+          currentMastery: currentMasteryV2 {
+            percentage
+            pointsEarned
+            pointsAvailable
+            skillsProficient
+            skillsTotal
+            __typename
+          }
+          __typename
+        }
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}

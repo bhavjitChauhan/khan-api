@@ -1,7 +1,7 @@
 query ContentForLearnableContent($id: String!, $kind: String!) {
   content {
     metadata {
-      commitSha
+      publishedContentVersion
       __typename
     }
     __typename

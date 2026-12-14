@@ -1,5 +1,5 @@
-query getActiveDonationAsks {
-  activeDonationAsks {
+query getActiveDonationAsks($surface: DonationSurface!) {
+  activeDonationAsks(surface: $surface) {
     id
     copy
     graphic

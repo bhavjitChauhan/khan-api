@@ -4,7 +4,10 @@ query getProfileWidgetPrograms($kaid: String!) {
     profile {
       programs {
         id
-        authorKaid
+        author {
+          kaid
+          __typename
+        }
         authorNickname
         deleted
         displayableSpinoffCount

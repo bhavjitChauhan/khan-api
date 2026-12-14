@@ -18,12 +18,12 @@ query getDashboardRoster($teacherKaid: String!, $after: Int, $pageSize: Int) {
       ...CleverCoachRequestField
       __typename
     }
-    studentLists: coachedClassrooms {
+    classrooms: coachedClassrooms {
       id
       cacheId
       descriptor
       name
-      topics {
+      courses {
         id
         slug
         translatedStandaloneTitle

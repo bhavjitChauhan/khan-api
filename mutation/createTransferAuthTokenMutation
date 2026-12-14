@@ -1,5 +1,5 @@
-mutation createTransferAuthTokenMutation($canvasProfileKeyName: String) {
-  createTransferAuthToken(canvasProfileKeyName: $canvasProfileKeyName) {
+mutation createTransferAuthTokenMutation {
+  createTransferAuthToken {
     token
     __typename
   }

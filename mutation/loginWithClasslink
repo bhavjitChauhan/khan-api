@@ -1,7 +1,8 @@
-mutation loginWithClasslink($classlinkCode: String, $useDevClasslinkClient: Boolean) {
+mutation loginWithClasslink($classlinkCode: String, $useDevClasslinkClient: Boolean, $referrerUrl: String) {
   loginWithClasslink(
     classlinkCode: $classlinkCode
     useDevClasslinkClient: $useDevClasslinkClient
+    referrerUrl: $referrerUrl
   ) {
     user {
       id

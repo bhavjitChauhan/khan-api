@@ -1,9 +1,9 @@
-mutation SetBasicSettings($kaid: String!, $nickname: String, $username: String, $userLanguage: String, $region: String, $birthdate: String) {
+mutation SetBasicSettings($kaid: String!, $nickname: String, $username: String, $kaLocale: String, $region: String, $birthdate: String) {
   setSettings(
     kaid: $kaid
     nickname: $nickname
     username: $username
-    userLanguage: $userLanguage
+    kaLocale: $kaLocale
     region: $region
     birthdate: $birthdate
   ) {
@@ -11,7 +11,11 @@ mutation SetBasicSettings($kaid: String!, $nickname: String, $username: String, 
       id
       nickname
       username
-      userLanguage
+      preferredKaLocale {
+        id
+        kaLocale
+        __typename
+      }
       region
       birthdate
       homepageUrl

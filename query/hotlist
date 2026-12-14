@@ -11,14 +11,16 @@ query hotlist($curationNodeId: String, $onlyOfficialProjectSpinoffs: Boolean!, $
     programs {
       id
       key
-      authorKaid
+      author {
+        kaid
+        __typename
+      }
       authorNickname
       displayableSpinoffCount
       imagePath
       sumVotesIncremented
       translatedTitle: title
       url
-      userAuthoredContentType
       __typename
     }
     __typename

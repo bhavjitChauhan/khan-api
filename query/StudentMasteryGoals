@@ -29,6 +29,7 @@ query StudentMasteryGoals($kaid: String, $isPast: Boolean!, $classDescriptor: St
       dueDate
       course {
         id
+        kaLocale
         slug
         domainSlug
         translatedTitle
@@ -53,6 +54,8 @@ query StudentMasteryGoals($kaid: String, $isPast: Boolean!, $classDescriptor: St
           percentage
           pointsEarned
           pointsAvailable
+          skillsProficient
+          skillsTotal
           __typename
         }
         __typename

@@ -6,7 +6,7 @@ mutation SetClassroomCoursesByIds($classDescriptor: String!, $localizedCourses: 
     classroom {
       id
       cacheId
-      topics {
+      courses {
         id
         masteryEnabled
         __typename

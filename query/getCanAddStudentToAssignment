@@ -35,10 +35,22 @@ fragment assignmentFields on Assignment {
     __typename
   }
   title
-  domainId
-  courseId
-  unitId
-  lessonId
+  domain {
+    id
+    __typename
+  }
+  course {
+    id
+    __typename
+  }
+  unit {
+    id
+    __typename
+  }
+  lesson {
+    id
+    __typename
+  }
   __typename
 }
 

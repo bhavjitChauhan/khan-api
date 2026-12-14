@@ -1,19 +1,13 @@
-query getIndexedContentSearchResults($query: String!, $allowedTopicAncestors: [String], $contentKinds: [String], $pageNum: Int, $numResults: Int) {
+query getIndexedContentSearchResults($query: String!, $allowedCurationNodeAncestorSlugs: [String], $contentKinds: [String], $pageNum: Int, $numResults: Int) {
   searchPage(
     query: $query
-    allowedTopicAncestors: $allowedTopicAncestors
+    allowedCurationNodeAncestorSlugs: $allowedCurationNodeAncestorSlugs
     contentKinds: $contentKinds
     pageNum: $pageNum
     numResults: $numResults
   ) {
     metadata {
       currentPage
-      numPages
-      resultCount
-      __typename
-    }
-    pageInfo {
-      nextCursor
       __typename
     }
     results {

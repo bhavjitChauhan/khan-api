@@ -1,0 +1,11 @@
+mutation RealTimeMessaging_CreateRealTimeAccessToken {
+  createRealTimeAccessToken {
+    token
+    error {
+      code
+      debugMessage
+      __typename
+    }
+    __typename
+  }
+}

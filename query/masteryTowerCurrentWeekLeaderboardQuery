@@ -5,7 +5,6 @@ query masteryTowerCurrentWeekLeaderboardQuery($classDescriptor: String!) {
     masteryTowerLeaderboard {
       classDescriptor
       masteryTowerName
-      sessionCount
       score
       __typename
     }

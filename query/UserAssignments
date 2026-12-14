@@ -23,7 +23,7 @@ query UserAssignments($after: ID, $dueAfter: DateTime, $dueBefore: DateTime, $pa
         }
         assignedDate
         dueDate
-        studentList {
+        classroom {
           id
           cacheId
           signupCode
@@ -53,10 +53,22 @@ query UserAssignments($after: ID, $dueAfter: DateTime, $dueBefore: DateTime, $pa
           itemPickerStrategy
           __typename
         }
-        domainId
-        courseId
-        unitId
-        lessonId
+        domain {
+          id
+          __typename
+        }
+        course {
+          id
+          __typename
+        }
+        unit {
+          id
+          __typename
+        }
+        lesson {
+          id
+          __typename
+        }
         __typename
       }
       pageInfo {
@@ -75,6 +87,7 @@ fragment ContentFields on LearnableContent {
   kind
   title: translatedTitle
   defaultUrlPath
+  kaLocale
   topicPaths {
     path {
       id
@@ -87,18 +100,7 @@ fragment ContentFields on LearnableContent {
   description: translatedDescription
   thumbnailUrl
   slug
-  ... on Exercise {
-    expectedDoNCount: exerciseLength
-    timeEstimate {
-      lowerBound
-      upperBound
-      __typename
-    }
-    __typename
-  }
   ... on Video {
-    youtubeId
-    translatedYoutubeId
     duration
     __typename
   }

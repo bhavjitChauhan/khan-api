@@ -1,23 +1,37 @@
-query assignmentData($assignmentID: String!) {
-  user {
-    id
-    assignment(id: $assignmentID) {
+query assignmentData($kaid: String!, $assignmentID: ID!) {
+  studentAssignmentsByIDs(kaid: $kaid, ids: [$assignmentID]) {
+    assignment {
       id
-      instructions
-      title
-      itemCompletionStates {
-        studentKaid
-        completedOn
-        activitySubmissions {
-          threadID
-          __typename
-        }
-        __typename
-      }
       classroom {
         id
         cacheId
         name
+        __typename
+      }
+      ... on ContentPlatformAssignment {
+        entityData {
+          title
+          instructions
+          content {
+            id
+            __typename
+          }
+          __typename
+        }
+        __typename
+      }
+      __typename
+    }
+    studentRow {
+      completedDate
+      ... on ContentAssignmentStudentData {
+        featureStudentData {
+          activitySubmissions {
+            threadID
+            __typename
+          }
+          __typename
+        }
         __typename
       }
       __typename

@@ -1,0 +1,9 @@
+mutation ClearFlagsForProgram($id: ID!) {
+  clearFlagsForProgram(id: $id) {
+    error {
+      code
+      __typename
+    }
+    __typename
+  }
+}

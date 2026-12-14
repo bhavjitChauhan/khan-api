@@ -1,7 +1,7 @@
 query getClassSelector {
   coach: user {
     id
-    studentLists: coachedClassrooms {
+    classrooms: coachedClassrooms {
       id
       descriptor
       cacheId

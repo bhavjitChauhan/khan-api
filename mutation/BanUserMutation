@@ -1,5 +1,5 @@
 mutation BanUserMutation($targetKaid: String!, $banReason: String!) {
-  hellbanUser(targetKaid: $targetKaid, hellbanReason: $banReason) {
+  applyHellban(targetKaid: $targetKaid, hellbanReason: $banReason) {
     error {
       code
       __typename

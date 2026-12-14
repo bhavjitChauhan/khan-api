@@ -2,7 +2,6 @@ query getFullUserProfile($kaid: String, $username: String) {
   user(kaid: $kaid, username: $username) {
     id
     kaid
-    key
     email
     username
     profileRoot

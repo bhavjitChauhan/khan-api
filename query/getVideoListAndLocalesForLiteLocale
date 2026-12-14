@@ -1,5 +1,5 @@
 query getVideoListAndLocalesForLiteLocale($kaLocale: String!) {
-  videoListingForLocale(kaLocale: $kaLocale) {
+  videoListingForKaLocale(kaLocale: $kaLocale) {
     title
     description
     videos {
@@ -11,7 +11,7 @@ query getVideoListAndLocalesForLiteLocale($kaLocale: String!) {
     }
     __typename
   }
-  localesForLanguagePicker(includeEnglish: false, includeFake: false) {
+  localesForLanguagePicker {
     id
     localName
     kaLocale

@@ -1,0 +1,9 @@
+mutation archiveCourseMasteryAssignment($assignmentId: ID!) {
+  archiveCourseMasteryAssignments(ids: [$assignmentId]) {
+    assignments: assignmentsV2 {
+      id
+      __typename
+    }
+    __typename
+  }
+}

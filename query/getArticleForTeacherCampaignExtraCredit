@@ -1,6 +1,6 @@
 query getArticleForTeacherCampaignExtraCredit($slug: String!) {
   article(slug: $slug) {
-    nodeUrl: urlWithinTopic
+    nodeUrl: defaultUrlPath
     title
     kind
     contentId: id

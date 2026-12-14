@@ -1,5 +1,5 @@
 query GetDomains($region: String!) {
-  domains: learnMenuTopics(region: $region) {
+  domains: coursesMenu(region: $region) {
     translatedTitle
     courses: children {
       courseId

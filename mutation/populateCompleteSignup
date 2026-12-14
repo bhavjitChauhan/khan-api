@@ -7,9 +7,6 @@ mutation populateCompleteSignup($token: String, $inviteId: String, $parent: Bool
   ) {
     token
     inviteId
-    isParent
-    isTeacher
-    isStudentInvite
     unverifiedUser {
       email
       nickname

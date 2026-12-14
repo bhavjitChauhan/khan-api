@@ -2,7 +2,7 @@ query classroomByDescriptor($descriptor: String!) {
   classroomByDescriptorV2(descriptor: $descriptor) {
     id
     cacheId
-    topics {
+    courses {
       id
       key
       translatedTitle

@@ -16,7 +16,6 @@ query getEligibleLearnStormCampaign {
     bannerAfterHeader
     bannerAfterCopy
     week
-    weeks
     growthMindsetUrl
     certificateUrl
     bannerEnrollmentHeader
@@ -25,13 +24,13 @@ query getEligibleLearnStormCampaign {
   }
   coach: user {
     id
-    coachedStudentLists: coachedClassrooms {
+    coachedClassrooms {
       id
       cacheId
       countStudents
       hasCourseMasteryGoals: hasCourseMasteryAssignments
       signupCode
-      topics {
+      courses {
         id
         masteryEnabled
         __typename

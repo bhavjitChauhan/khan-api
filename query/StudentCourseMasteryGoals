@@ -1,0 +1,16 @@
+query StudentCourseMasteryGoals {
+  user {
+    id
+    goals: courseMasteryAssignments {
+      id
+      course {
+        id
+        slug
+        domainSlug
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}

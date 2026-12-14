@@ -41,7 +41,6 @@ mutation AddFeedbackToDiscussion($focusKind: String, $focusId: String, $parentKe
       fromVideoAuthor
       key
       notifyOnAnswer
-      permalink
       qualityKind
       replyCount
       replyExpandKeys

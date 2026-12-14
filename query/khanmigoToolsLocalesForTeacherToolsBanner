@@ -1,5 +1,5 @@
 query khanmigoToolsLocalesForTeacherToolsBanner {
-  localesForLanguagePicker(includeEnglish: false, includeFake: false) {
+  localesForLanguagePicker {
     id
     localName
     kaLocale

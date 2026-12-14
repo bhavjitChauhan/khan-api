@@ -1,10 +1,10 @@
 query getUserInfoForLinking($userDistrictInfoUuid: ID!) {
   userDistrictInfo(uuid: $userDistrictInfoUuid) {
     id
-    districtProvidedEmail
-    districtProvidedFirstName
-    districtProvidedLastName
-    districtProvidedFullName
+    email
+    firstName
+    lastName
+    fullName
     districtProvidedBirthYear
     districtProvidedBirthMonth
     primaryRole

@@ -3,26 +3,7 @@ mutation updateTalkthroughProgress($fullyWatched: Boolean!, $lastMsWatched: Floa
     input: {fullyWatched: $fullyWatched, lastMsWatched: $lastMsWatched, lessonId: $lessonId, msDuration: $msDuration, msWatched: $msWatched, programId: $programId, updateProgress: $updateProgress}
   ) {
     actionResults {
-      pointsEarned {
-        points
-        __typename
-      }
-      notificationsAdded {
-        badges
-        avatarParts
-        readable
-        urgent
-        toast
-        continueUrl
-        __typename
-      }
-      tutorialNodeProgress {
-        contentId
-        progress
-        __typename
-      }
       userProfile {
-        countVideosCompleted
         points
         countBrandNewNotifications
         __typename

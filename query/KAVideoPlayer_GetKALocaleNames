@@ -1,0 +1,7 @@
+query KAVideoPlayer_GetKALocaleNames {
+  locales(includeEnglish: true) {
+    id
+    localName
+    __typename
+  }
+}

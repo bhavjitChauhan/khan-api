@@ -9,7 +9,10 @@ query listClassroomPrograms($pageInfo: ListProgramsPageInfo, $classroomId: Strin
     programs {
       id
       key
-      authorKaid
+      author {
+        kaid
+        __typename
+      }
       authorNickname
       displayableSpinoffCount
       imagePath

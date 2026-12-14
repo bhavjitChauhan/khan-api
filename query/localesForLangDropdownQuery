@@ -1,5 +1,5 @@
 query localesForLangDropdownQuery {
-  localesForLanguagePicker(includeEnglish: true, includeFake: false) {
+  localesForLanguagePicker {
     id
     localName
     kaLocale

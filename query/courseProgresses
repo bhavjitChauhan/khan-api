@@ -1,7 +1,7 @@
 query courseProgresses($courseIds: [String!]!) {
   user {
     id
-    courseProgresses(courseIds: $courseIds) {
+    courseProgressesV2(courseIds: $courseIds) {
       ...CourseProgress
       __typename
     }
@@ -9,8 +9,8 @@ query courseProgresses($courseIds: [String!]!) {
   }
 }
 
-fragment CourseProgress on SubjectProgress {
-  topic {
+fragment CourseProgress on CourseProgress {
+  curationNode {
     domainSlug
     iconPath
     id
@@ -21,17 +21,19 @@ fragment CourseProgress on SubjectProgress {
   }
   unitProgresses {
     lastWorkedOn
-    currentMastery {
+    currentMastery: currentMasteryV2 {
       percentage
+      skillsProficient
+      skillsTotal
       __typename
     }
-    topic {
+    curationNode {
       id
       iconPath
       title: translatedTitle
       relativeUrl
       masteryEnabled
-      subjectMasteryEnabled
+      courseMasteryEnabled
       __typename
     }
     __typename
